@@ -1,0 +1,63 @@
+name: Build GoldenSeptim DLL
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Same step as every SKSE plugin: CommonLibSSE-NG is compiled from source together with the plugin.
+      # This project's xmake.lua looks for it at lib/commonlibsse-ng (not extern/).
+      - name: Clone CommonLibSSE-NG
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/CharmedBaryon/CommonLibSSE-NG.git lib/commonlibsse-ng
+          git -C lib/commonlibsse-ng rev-parse --short HEAD
+
+      # xmake 3.x: the project sets set_xmakever("3.0.0"). spdlog / rapidcsv come from xmake-repo,
+      # so no vcpkg step is needed here.
+      - name: Setup xmake
+        uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Cache xmake packages
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/.xmake
+          key: xmake-${{ runner.os }}-${{ hashFiles('xmake.lua', 'lib/commonlibsse-ng/xmake.lua') }}
+          restore-keys: xmake-${{ runner.os }}-
+
+      - name: Configure (Release x64)
+        shell: pwsh
+        run: |
+          xmake --version
+          xmake f -y -m release -a x64 -p windows --toolchain=msvc
+
+      - name: Build Release DLL
+        shell: pwsh
+        run: xmake build -y -v
+
+      # xmake.lua's after_build() already assembles dist/GoldenSeptim:
+      # SKSE\Plugins\GoldenSeptim.dll + GoldenSeptim.ini + GoldenSeptim\Lang\,
+      # and Magelight\GoldenSeptim (the pages)
+      - name: Check output
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist/GoldenSeptim/SKSE/Plugins/GoldenSeptim.dll")) {
+            Write-Error "GoldenSeptim.dll was not built!"
+            exit 1
+          }
+          Get-ChildItem -Path "dist/GoldenSeptim" -Recurse -File | Select-Object -ExpandProperty FullName
+
+      - name: Upload GoldenSeptim
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoldenSeptim-1.0.7-Universal
+          path: dist/GoldenSeptim
