@@ -6,33 +6,36 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    # VS2022 / MSVC v143. windows-latest now ships VS18 with MSVC 14.52 (v145);
+    # this CommonLibSSE-NG version does not build against that toolset.
+    runs-on: windows-2022
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Same step as every SKSE plugin: CommonLibSSE-NG is compiled from source together with the plugin.
-      # This project's xmake.lua looks for it at lib/commonlibsse-ng (not extern/).
       - name: Clone CommonLibSSE-NG
         shell: pwsh
         run: |
           git clone --depth 1 https://github.com/CharmedBaryon/CommonLibSSE-NG.git lib/commonlibsse-ng
           git -C lib/commonlibsse-ng rev-parse --short HEAD
 
-      # xmake 3.x: the project sets set_xmakever("3.0.0"). spdlog / rapidcsv come from xmake-repo,
-      # so no vcpkg step is needed here.
       - name: Setup xmake
         uses: xmake-io/github-action-setup-xmake@v1
         with:
           xmake-version: latest
 
-      - name: Cache xmake packages
+      # NG's own object files (the slow part) only depend on NG itself, so keep them
+      # across runs even when src/ changes.
+      - name: Cache CommonLibSSE-NG objects
         uses: actions/cache@v4
         with:
-          path: ~/AppData/Local/.xmake
-          key: xmake-${{ runner.os }}-${{ hashFiles('xmake.lua', 'lib/commonlibsse-ng/xmake.lua') }}
-          restore-keys: xmake-${{ runner.os }}-
+          path: |
+            build/.objs/commonlibsse-ng
+            build/.gens/commonlibsse-ng
+            ~/AppData/Local/.xmake
+          key: ngobj-${{ hashFiles('lib/commonlibsse-ng/include/SKSE/Version.h') }}
+          restore-keys: ngobj-
 
       - name: Configure (Release x64)
         shell: pwsh
@@ -42,22 +45,41 @@ jobs:
 
       - name: Build Release DLL
         shell: pwsh
-        run: xmake build -y -v
+        run: |
+          xmake build -y 2>&1 | Tee-Object -FilePath build.log
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "===== last 60 lines ====="
+            Get-Content build.log -Tail 60 | ForEach-Object { Write-Host $_ }
+            Select-String -Path build.log -Pattern "error C|error LNK|error MSB|: error" |
+              Select-Object -First 15 |
+              ForEach-Object { Write-Host "::error::$($_.Line.Trim())" }
+            exit 1
+          }
 
       # xmake.lua's after_build() already assembles dist/GoldenSeptim:
-      # SKSE\Plugins\GoldenSeptim.dll + GoldenSeptim.ini + GoldenSeptim\Lang\,
-      # and Magelight\GoldenSeptim (the pages)
+      # SKSE\Plugins\GoldenSeptim.dll + .ini + Lang\, and Magelight\GoldenSeptim (the pages).
+      # This requires the assets\ folder to be present in the repo.
       - name: Check output
         shell: pwsh
         run: |
           if (-not (Test-Path "dist/GoldenSeptim/SKSE/Plugins/GoldenSeptim.dll")) {
-            Write-Error "GoldenSeptim.dll was not built!"
+            Write-Host "::error::GoldenSeptim.dll was not produced"
             exit 1
           }
-          Get-ChildItem -Path "dist/GoldenSeptim" -Recurse -File | Select-Object -ExpandProperty FullName
+          Get-ChildItem -Path "dist/GoldenSeptim" -Recurse -File |
+            Select-Object -ExpandProperty FullName
+
+      - name: Upload log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
 
       - name: Upload GoldenSeptim
         uses: actions/upload-artifact@v4
         with:
           name: GoldenSeptim-1.0.7-Universal
           path: dist/GoldenSeptim
+          if-no-files-found: error
