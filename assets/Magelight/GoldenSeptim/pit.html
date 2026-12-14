@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* The Golden Septim - the Pitmaster's card (1.06, the Bloodmoon Pit): the next fights, pick one, bet on a side, release
+   the beasts. His dark panel (img/pit/panel_bloodmoon.png, Art v10 P1). */
+html { font-size: calc(100vh / 74); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #e8dcc4; user-select: none; }
+#dim { position: absolute; inset: 0; background: rgba(0,0,0,0.55); }
+#box { position: absolute; left: 50%; top: 5vh; width: 52rem; height: 90vh; margin-left: -26rem; box-sizing: border-box;
+  background: url(img/pit/panel_bloodmoon.png) center / 100% 100% no-repeat; filter: drop-shadow(0 0.6rem 1.2rem rgba(0,0,0,0.9));
+  padding: 4rem 4.6rem 3.4rem; display: flex; flex-direction: column; }
+h1 { font-weight: normal; font-size: 2.3rem; letter-spacing: 0.45rem; text-transform: uppercase; text-align: center; margin: 0 0 0.2rem; color: #d6c3a0; }
+.sub { text-align: center; color: #b09a78; font-size: 1.2rem; margin-bottom: 1rem; }
+.card { border: 0.12rem solid rgba(160,40,30,0.55); border-radius: 0.4rem; padding: 0.7rem 0.9rem; margin: 0 0 0.9rem; background: rgba(20,6,6,0.55); }
+.card.sel { border-color: #c8402c; background: rgba(70,12,10,0.6); }
+.card .no { color: #9a7f5c; font-size: 1rem; letter-spacing: 0.2rem; text-transform: uppercase; }
+.vs { display: flex; align-items: stretch; gap: 0.7rem; margin-top: 0.4rem; }
+.side { flex: 1; text-align: center; padding: 0.55rem 0.3rem; border: 0.12rem solid rgba(214,195,160,0.25); border-radius: 0.35rem; cursor: pointer; }
+.side:hover { border-color: rgba(214,195,160,0.7); }
+.side.pick { border-color: #e2c27a; background: rgba(226,194,122,0.15); }
+.side .who { font-size: 1.45rem; color: #efe4cc; }
+.side .odds { font-size: 1.15rem; color: #e2c27a; margin-top: 0.2rem; }
+.mid { align-self: center; color: #c8402c; font-size: 1.3rem; letter-spacing: 0.15rem; }
+.row { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.6rem; margin: 0.5rem 0; }
+.btn { padding: 0.35rem 1.1rem; font-size: 1.2rem; letter-spacing: 0.12rem; text-transform: uppercase; cursor: pointer;
+  border: 0.12rem solid rgba(214,195,160,0.45); border-radius: 0.25rem; color: #e8dcc4; background: rgba(40,10,8,0.6); }
+.btn:hover { background: rgba(120,24,18,0.6); }
+.btn.on { border-color: #e2c27a; color: #f3dfa8; background: rgba(120,24,18,0.75); }
+.btn.off { opacity: 0.35; pointer-events: none; }
+.btn.hide { display: none; }
+.big { font-size: 1.45rem; padding: 0.5rem 1.6rem; }
+#msg { text-align: center; color: #ff8a6a; min-height: 1.6rem; font-size: 1.2rem; margin-top: 0.3rem; }
+/* 1.06: the tabs (the Pitmaster runs the Pit's shows) */
+#tabs { display: flex; justify-content: center; gap: 0.5rem; margin: 0 0 0.8rem; }
+.tab { padding: 0.3rem 1rem; font-size: 1.15rem; letter-spacing: 0.15rem; text-transform: uppercase; cursor: pointer; color: #b09a78;
+  border-bottom: 0.15rem solid transparent; }
+.tab.on { color: #f3dfa8; border-bottom-color: #c8402c; }
+.crab { display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0.9rem; margin: 0 0 0.6rem; cursor: pointer;
+  border: 0.12rem solid rgba(160,40,30,0.55); border-radius: 0.4rem; background: rgba(20,6,6,0.55); }
+.crab:hover { border-color: rgba(214,195,160,0.7); }
+.crab.pick { border-color: #e2c27a; background: rgba(226,194,122,0.15); }
+.crab .lane { width: 2.2rem; height: 2.2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
+  background: radial-gradient(circle at 35% 30%, #ffb08a, #c2552f 55%, #6a1d10 90%); color: #fff0e0; flex: none; }
+.crab .who { flex: 1; font-size: 1.45rem; color: #efe4cc; }
+.crab .form { color: #e2c27a; letter-spacing: 0.1rem; font-size: 1.1rem; width: 6.5rem; }
+.crab .pays { color: #e2c27a; font-size: 1.2rem; width: 7.5rem; text-align: right; }
+.wv { display: flex; align-items: center; gap: 0.8rem; padding: 0.45rem 0.9rem; margin: 0 0 0.45rem;
+  border: 0.12rem solid rgba(160,40,30,0.45); border-radius: 0.4rem; background: rgba(20,6,6,0.55); }
+.wv .no { width: 5.5rem; color: #c8402c; letter-spacing: 0.12rem; text-transform: uppercase; font-size: 1.05rem; }
+.wv .nm { flex: 1; font-size: 1.3rem; color: #efe4cc; }
+.wv .pz { width: 9rem; text-align: right; color: #e2c27a; font-size: 1.2rem; }
+#kitt { text-align: center; color: #c8402c; letter-spacing: 0.2rem; text-transform: uppercase; font-size: 1rem; margin: 0.5rem 0 0.35rem; }
+#kits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin: 0 0 0.6rem; }
+.btn.kit { font-size: 1rem; letter-spacing: 0.05rem; padding: 0.35rem 0.3rem; text-align: center; white-space: nowrap; }
+#grule { text-align: center; color: #b09a78; font-size: 1.1rem; margin: 0.2rem 0 0.6rem; }
+#foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 1.2rem; color: #b09a78; }
+</style>
+</head>
+<body data-fx="fade embers">
+<div id="dim"></div>
+<div id="box">
+  <h1 id="title">The Beast Pit</h1>
+  <div id="tabs"><span class="tab on" id="t_fight">Beast Fights</span><span class="tab" id="t_race">Mudcrab Race</span><span class="tab" id="t_gaunt">The Gauntlet</span></div>
+  <div class="sub" id="sub">Pick a fight, back a side, and the Pitmaster lets them in.</div>
+  <div id="cards"></div>
+  <div id="crabs" style="display:none"></div>
+  <div id="gaunt" style="display:none"><div id="waves"></div>
+    <div id="kitt">Choose your weapon</div><div id="kits"></div>
+    <div id="grule">The Pit lends you iron armour and the weapon you pick. No bows, no magic. Fall to 10% health and you are out -
+    and what you won stays in the Pit. After each wave: a rest, then fight on or take your winnings.</div></div>
+  <div class="row" id="stakes"></div>
+  <div class="row">
+    <span class="btn big" id="go">Bet and release</span>
+    <span class="btn" id="watch">Release without a bet</span>
+  </div>
+  <div id="msg"></div>
+  <div id="foot">
+    <div><span id="gold">0</span> gold &middot; your limit <span id="max">0</span></div>
+    <span class="btn" id="close">Leave</span>
+  </div>
+</div>
+<script>
+(function () {
+  var st = { gold: 0, max: 0, cards: [], busy: false, msg: '', race: { crabs: [] }, gaunt: { pays: [], names: [] } };
+  var sel = -1, side = -1, stake = 0, tab = 'fight', crab = -1, kit = 0;
+  var STAKES = [10, 25, 50, 100, 250, 500, 1000];   // 1.06: the cap is 1000
+  function $(id) { return document.getElementById(id); }
+  function send(s) { if (window.gsPitMsg) window.gsPitMsg(s); }
+  function odds(x) { return 'pays x' + (Math.round(x * 100) / 100).toFixed(2); }
+  function stars(n) { var s = ''; for (var i = 0; i < 5; i++) s += i < n ? '\u2605' : '\u2606'; return s; }
+  function drawRace() {
+    var c = $('crabs'); c.innerHTML = '';
+    (st.race && st.race.crabs || []).forEach(function (m, i) {
+      var d = document.createElement('div'); d.className = 'crab' + (i === crab ? ' pick' : '');
+      d.innerHTML = '<div class="lane"></div><div class="who"></div><div class="form"></div><div class="pays"></div>';
+      d.querySelector('.lane').textContent = i + 1; d.querySelector('.who').textContent = m.n;
+      d.querySelector('.form').textContent = stars(m.form); d.querySelector('.pays').textContent = odds(m.pays);
+      d.onclick = function () { crab = i; draw(); };
+      c.appendChild(d);
+    });
+  }
+  function drawGaunt() {
+    var w = $('waves'); w.innerHTML = '';
+    var g = st.gaunt || { pays: [], names: [] }, e = stake || 0;
+    // 1.06 (his wish): pick the Pit's weapon - you get iron armour with it
+    var k = $('kits'); k.innerHTML = ''; k.style.display = g.gear === false ? 'none' : ''; $('kitt').style.display = k.style.display;
+    (g.kits || []).forEach(function (n, i) {
+      var b = document.createElement('span'); b.className = 'btn kit' + (i === kit ? ' on' : '');
+      b.textContent = n; b.onclick = function () { kit = i; draw(); }; k.appendChild(b);
+    });
+    (g.names || []).forEach(function (n, i) {
+      var d = document.createElement('div'); d.className = 'wv';
+      d.innerHTML = '<div class="no"></div><div class="nm"></div><div class="pz"></div>';
+      d.querySelector('.no').textContent = 'Wave ' + (i + 1); d.querySelector('.nm').textContent = n;
+      var t = g.pays[i] | 0;
+      d.querySelector('.pz').textContent = e ? 'take ' + Math.round(e * t / 10) + ' gold' : 'x' + (t / 10).toFixed(1);
+      w.appendChild(d);
+    });
+  }
+  function draw() {
+    $('gold').textContent = st.gold; $('max').textContent = st.max;
+    $('t_fight').className = 'tab' + (tab === 'fight' ? ' on' : ''); $('t_race').className = 'tab' + (tab === 'race' ? ' on' : '');
+    $('t_gaunt').className = 'tab' + (tab === 'gaunt' ? ' on' : '');
+    $('title').textContent = tab === 'race' ? 'The Mudcrab Race' : tab === 'gaunt' ? 'The Gauntlet' : 'The Beast Pit';
+    $('sub').textContent = tab === 'race' ? 'Four crabs, four lanes. Back one - first over the line wins. The stars are their form tonight.'
+                         : tab === 'gaunt' ? 'Pay your entry and step into the pit. The dead come in five waves - each one pays more.'
+                                          : 'Pick a fight, back a side, and the Pitmaster lets them in.';
+    $('cards').style.display = tab === 'fight' ? '' : 'none'; $('crabs').style.display = tab === 'race' ? '' : 'none';
+    $('gaunt').style.display = tab === 'gaunt' ? '' : 'none';
+    drawRace(); drawGaunt();
+    var c = $('cards'); c.innerHTML = '';
+    st.cards.forEach(function (m, i) {
+      var d = document.createElement('div'); d.className = 'card' + (i === sel ? ' sel' : '');
+      d.innerHTML = '<div class="no">Fight ' + (i + 1) + (m.note ? ' - ' + m.note : '') + '</div>';
+      var vs = document.createElement('div'); vs.className = 'vs';
+      [0, 1].forEach(function (s) {
+        var b = document.createElement('div'); b.className = 'side' + (i === sel && s === side ? ' pick' : '');
+        b.innerHTML = '<div class="who"></div><div class="odds"></div>';
+        b.querySelector('.who').textContent = s ? m.b : m.a;
+        b.querySelector('.odds').textContent = odds(s ? m.pb : m.pa);
+        b.onclick = function () { sel = i; side = s; draw(); };
+        vs.appendChild(b);
+        if (!s) { var mm = document.createElement('div'); mm.className = 'mid'; mm.textContent = 'VS'; vs.appendChild(mm); }
+      });
+      d.appendChild(vs);
+      d.onclick = function (e) { if (sel !== i) { sel = i; side = -1; draw(); } };
+      c.appendChild(d);
+    });
+    var r = $('stakes'); r.innerHTML = '';
+    STAKES.filter(function (v) { return v <= st.max; }).forEach(function (v) {
+      var b = document.createElement('span'); b.className = 'btn' + (v === stake ? ' on' : '') + (v > st.gold ? ' off' : '');
+      b.textContent = v; b.onclick = function () { stake = v; draw(); }; r.appendChild(b);
+    });
+    if (tab === 'gaunt') {
+      var okg = stake > 0 && stake <= st.gold && !st.busy;
+      $('go').textContent = stake ? 'Enter the Gauntlet (' + stake + ' gold)' : 'Enter the Gauntlet';
+      $('go').className = 'btn big' + (okg ? '' : ' off');
+      $('watch').className = 'btn hide';
+      $('msg').textContent = st.msg || (st.busy ? 'A show is on.' : stake ? '' : 'Choose your entry.');
+      return;
+    }
+    $('watch').className = 'btn hide';   // 1.06 (his wish: "no need without bet option"): every show starts with a bet
+    if (tab === 'race') {
+      var okr = crab >= 0 && stake > 0 && stake <= st.gold && !st.busy;
+      $('go').textContent = 'Bet and start the race'; $('watch').textContent = 'Start without a bet';
+      $('go').className = 'btn big' + (okr ? '' : ' off');
+      $('msg').textContent = st.msg || (st.busy ? 'A show is on.' : crab < 0 ? 'Pick a crab.' : stake ? '' : 'Choose your stake.');
+      return;
+    }
+    $('go').textContent = 'Bet and release'; $('watch').textContent = 'Release without a bet';
+    var ok = sel >= 0 && side >= 0 && stake > 0 && stake <= st.gold && !st.busy;
+    $('go').className = 'btn big' + (ok ? '' : ' off');
+    $('msg').textContent = st.msg || (st.busy ? 'A show is on.' : sel < 0 ? 'Pick a fight.' : side < 0 ? 'Pick the side you back.' : stake ? '' : 'Choose your stake.');
+  }
+  window.gsPit = function (j) {
+    try { var d = typeof j === 'string' ? JSON.parse(j) : j; } catch (e) { return; }
+    // 1.06: each host opens his own game only (the Pitmaster: fights, the Crab Keeper: the race, the Gauntlet Master)
+    if (d.mode && d.mode !== st.mode) { tab = d.mode; $('tabs').style.display = 'none'; }
+    var fresh = d.cards && JSON.stringify(d.cards) !== JSON.stringify(st.cards);
+    var freshR = d.race && JSON.stringify(d.race.crabs) !== JSON.stringify(st.race && st.race.crabs);
+    for (var k in d) st[k] = d[k];
+    if (fresh) { sel = -1; side = -1; }
+    if (freshR) crab = -1;
+    if (stake > st.max) stake = 0;
+    draw();
+  };
+  $('go').onclick = function () { if (tab === 'gaunt') send('gaunt;' + stake + ';' + kit); else if (tab === 'race') send('race;' + crab + ';' + stake); else send('bet;' + sel + ';' + side + ';' + stake); };
+  $('watch').onclick = function () { if (tab === 'race') send('race;-1;0'); else send('watch;' + sel); };
+  $('t_fight').onclick = function () { tab = 'fight'; st.msg = ''; draw(); };
+  $('t_race').onclick = function () { tab = 'race'; st.msg = ''; draw(); };
+  $('t_gaunt').onclick = function () { tab = 'gaunt'; st.msg = ''; draw(); };
+  $('close').onclick = function () { send('close'); };
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase();
+    if (k === 'escape' || k === 'q' || k === 'backspace') send('close');
+  });
+  draw();
+})();
+</script>
+<script>
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !window.gsClick) return;
+  for (var el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (el.classList && (el.classList.contains('off') || el.classList.contains('locked'))) return;
+    if (getComputedStyle(el).cursor === 'pointer') { window.gsClick('c'); return; }
+  }
+}, true);
+</script>
+<script src="lang.js"></script>
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

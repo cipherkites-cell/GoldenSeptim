@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* The Golden Septim - the drinking contest. 1.06 (his pick, idea 7: "drinking can use better UI ... effects and
+   animations"): a new page, same messages as before.
+   window.gsDrink({ev, evn, on, entry, pot, round, drunk, max, armed, zone, wob, rivals:[{n, in, out, d}], last, gold, ok, best, count})
+   ev (with its counter evn): gulp | spill | hic | round:N | rd:I (rival I drank) | ro:I (rival I is out) | win:POT
+   -> window.gsDrinkMsg('join' | 'drink;POS' | 'giveup' | 'close')
+   Layout while you drink (his rule from 1.04: the panels must not cover the view): the gauge low in the middle, the table
+   (you + the rivals as cards) in a column on the right, the round banner at the top for a moment. */
+html { font-size: calc(100vh / 74); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #f6e7c8; user-select: none; }
+.ink { text-shadow: 0 0.12rem 0.25rem #000, 0 0 0.5rem #000, 0 0 0.9rem rgba(0,0,0,0.8); }
+.hide { display: none !important; }
+
+/* the room swims (the drunker, the stronger) */
+#haze { position: fixed; inset: -4%; pointer-events: none; opacity: 0; transition: opacity 1.5s;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0) 42%, rgba(60,25,10,0.5) 78%, rgba(30,10,5,0.85) 100%);
+  animation: swim 3.2s ease-in-out infinite alternate; }
+@keyframes swim { from { transform: scale(1.0) rotate(-0.7deg) translateX(-0.5%); } to { transform: scale(1.05) rotate(0.7deg) translateX(0.5%); } }
+#flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; }
+#flash.spill { animation: flashSpill 0.7s ease-out; background: radial-gradient(ellipse at 50% 85%, rgba(220,150,40,0.35), rgba(120,40,10,0.45) 70%); }
+#flash.gulp { animation: flashSpill 0.6s ease-out; background: radial-gradient(ellipse at 50% 80%, rgba(170,240,120,0.25), rgba(0,0,0,0) 60%); }
+@keyframes flashSpill { 0% { opacity: 1; } 100% { opacity: 0; } }
+body.shake #stage, body.shake #table { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shake { 10%, 90% { transform: translate(-0.2rem, 0.1rem); } 20%, 80% { transform: translate(0.4rem, -0.2rem); }
+  30%, 50%, 70% { transform: translate(-0.8rem, 0.3rem) rotate(-0.6deg); } 40%, 60% { transform: translate(0.8rem, -0.3rem) rotate(0.6deg); } }
+
+/* ---------------- before you join: the sign-up card */
+#join { position: absolute; left: 50%; bottom: 8vh; width: 44rem; margin-left: -22rem; padding: 1.6rem 2.4rem 1.4rem; box-sizing: border-box;
+  text-align: center; background: linear-gradient(180deg, rgba(28,16,8,0.88), rgba(12,7,3,0.92)); border: 0.15rem solid rgba(246,210,122,0.65);
+  border-radius: 0.6rem; box-shadow: 0 0.6rem 2rem rgba(0,0,0,0.8), inset 0 0 2.5rem rgba(140,80,20,0.25); animation: rise 0.45s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(2rem); } to { opacity: 1; transform: none; } }
+#join .horn { width: 6rem; height: 6rem; margin: -4.6rem auto 0.2rem; background: url(img/mead.png) center / contain no-repeat;
+  filter: drop-shadow(0 0.4rem 0.6rem #000); animation: bob 2.4s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(-0.4rem); } }
+#join h1 { margin: 0; font-size: 2.6rem; letter-spacing: 0.45rem; text-transform: uppercase; color: #f6d27a; font-weight: normal; }
+#join .rule { margin: 0.6rem 0 0.2rem; font-size: 1.35rem; color: #eadbb8; }
+#join .best { font-size: 1.15rem; color: #d8c8a0; min-height: 1.4rem; }
+#join .go { display: inline-block; margin-top: 0.9rem; padding: 0.45rem 2rem; font-size: 1.5rem; letter-spacing: 0.25rem; text-transform: uppercase;
+  color: #1c1007; background: linear-gradient(180deg, #f6d27a, #c99a3a); border-radius: 0.35rem; cursor: pointer; box-shadow: 0 0.2rem 0.6rem rgba(0,0,0,0.7); }
+#join .go.off { opacity: 0.4; pointer-events: none; filter: grayscale(0.6); }
+#join .keys { margin-top: 0.7rem; font-size: 1.05rem; color: #bfae8a; }
+
+/* ---------------- while you drink: the gauge (bottom middle) */
+#stage { position: absolute; left: 50%; bottom: 1.5vh; width: 40rem; margin-left: -20rem; text-align: center; }
+#prompt { font-size: 2.1rem; min-height: 2.6rem; letter-spacing: 0.06rem; transition: color 0.2s; }
+#prompt.go { color: #b8f07a; }
+#gauge { position: relative; width: 34rem; height: 15.5rem; margin: 0.2rem auto 0; }
+#gauge.off #track, #gauge.off #mugwrap { opacity: 0.55; }
+/* the mug in your hand: it sways with your hand (the same swing as the bead below) */
+#mugwrap { position: absolute; left: 50%; top: 0; width: 10rem; height: 10rem; margin-left: -5rem; transform-origin: 50% 90%; }
+#mug { position: absolute; left: 0; top: 0; width: 10rem; height: 10rem; background: url(img/mead.png) center / contain no-repeat;
+  filter: drop-shadow(0 0.5rem 0.6rem rgba(0,0,0,0.85)); transition: filter 0.12s; }
+#gauge.in #mug { filter: drop-shadow(0 0 1rem rgba(160,240,110,0.95)) drop-shadow(0 0.5rem 0.6rem rgba(0,0,0,0.85)); }
+/* the steady bar: a brass tube, the green middle = drink now, the bead = your hand */
+#track { position: absolute; left: 0; right: 0; bottom: 1.2rem; height: 2.2rem; border-radius: 1.1rem;
+  background: linear-gradient(180deg, rgba(40,24,10,0.95), rgba(14,8,3,0.95)); border: 0.18rem solid #b8893a;
+  box-shadow: 0 0.3rem 0.8rem rgba(0,0,0,0.8), inset 0 0.25rem 0.5rem rgba(0,0,0,0.9); }
+#green { position: absolute; top: 0.25rem; bottom: 0.25rem; left: 40%; width: 20%; border-radius: 0.8rem;
+  background: linear-gradient(180deg, rgba(150,220,100,0.85), rgba(70,140,40,0.85)); transition: filter 0.12s, left 0.3s, width 0.3s; }
+#gauge.in #green { filter: brightness(1.5) drop-shadow(0 0 0.7rem rgba(150,240,100,0.95)); }
+#track .edge { position: absolute; top: 0.25rem; bottom: 0.25rem; width: 25%; border-radius: 0.8rem; background: rgba(194,85,47,0.35); }
+#track .edge.l { left: 0.3rem; } #track .edge.r { right: 0.3rem; }
+#bead { position: absolute; top: 50%; left: 50%; width: 2.8rem; height: 2.8rem; margin: -1.4rem 0 0 -1.4rem; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6d0, #f6d27a 40%, #a8741c 80%); box-shadow: 0 0 0.6rem rgba(246,210,122,0.9), 0 0.15rem 0.4rem #000; }
+#gauge.in #bead { background: radial-gradient(circle at 35% 30%, #f4ffe0, #b8f07a 45%, #4f9a2a 85%); box-shadow: 0 0 1rem rgba(170,250,120,1), 0 0.15rem 0.4rem #000; }
+/* foam: little bubbles rising over the rim */
+#foam { position: absolute; left: 1.6rem; top: 1.1rem; width: 5.4rem; height: 2.6rem; pointer-events: none; }
+#foam i { position: absolute; bottom: 0; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: rgba(255,250,235,0.9);
+  box-shadow: 0 0 0.25rem rgba(255,255,255,0.8); animation: bubble 1.6s ease-in infinite; opacity: 0; }
+@keyframes bubble { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 20% { opacity: 0.95; } 100% { transform: translateY(-2.2rem) scale(1.1); opacity: 0; } }
+/* gulp: the mug comes to you; spill: drops fly */
+#mug.gulp { animation: gulp 0.55s ease-in; }
+@keyframes gulp { 0% { transform: none; } 45% { transform: translateY(-1.2rem) scale(1.35) rotate(-28deg); } 100% { transform: none; } }
+.drop { position: absolute; width: 0.7rem; height: 0.95rem; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, #d79a2a 60%, #8a5410); pointer-events: none;
+  animation: drop var(--t, 0.9s) ease-in forwards; }
+@keyframes drop { 0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  40% { transform: translate(var(--x1), var(--y1)) scale(0.95); opacity: 1; }
+  100% { transform: translate(var(--x2), var(--y2)) scale(0.6); opacity: 0; } }
+#pop { position: absolute; left: 50%; bottom: 11rem; width: 16rem; margin-left: -8rem; font-size: 2.6rem; color: #fff0c8; pointer-events: none; opacity: 0; }
+#pop.show { animation: pop 0.9s ease-out; }
+@keyframes pop { 0% { opacity: 0; transform: translateY(1rem) scale(0.6); } 25% { opacity: 1; transform: translateY(0) scale(1.15); } 100% { opacity: 0; transform: translateY(-2.5rem) scale(1); } }
+#pop.hic { color: #ffd0a0; font-style: italic; }
+#pop.bad { color: #ff9a6a; }
+/* your mugs */
+#meter { display: flex; gap: 0.3rem; justify-content: center; margin: 0.3rem 0 0; }
+#meter span { width: 2.4rem; height: 2.4rem; background: url(img/mead.png) center / contain no-repeat; opacity: 0.35; filter: grayscale(1) brightness(0.8); transition: all 0.3s; }
+#meter span.f { opacity: 1; filter: none; }
+#meter span.f.hot { filter: drop-shadow(0 0 0.35rem #e2552f); animation: hot 0.9s ease-in-out infinite alternate; }
+#meter span.new { animation: fillIn 0.5s ease-out; }
+@keyframes hot { from { transform: scale(1); } to { transform: scale(1.12); } }
+@keyframes fillIn { 0% { transform: scale(0.3); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
+#mcount { font-size: 1.25rem; margin-top: 0.1rem; }
+/* 1.06 (his test: waiting won): the round's time - when it runs out you gulp it down in a rush */
+#timer { width: 30rem; height: 0.7rem; margin: 0.5rem auto 0; border-radius: 0.35rem; background: rgba(0,0,0,0.55); border: 0.1rem solid rgba(184,137,58,0.7); overflow: hidden; }
+#timer.off { visibility: hidden; }
+#tfill { height: 100%; width: 100%; background: linear-gradient(90deg, #c2552f, #f6d27a); }
+#tfill.low { background: #e2552f; }
+#mcount.hot { color: #ff9a6a; }
+#keys { font-size: 1.05rem; color: #e8d8b0; margin-top: 0.25rem; }
+
+/* ---------------- the table: you and your rivals (right column) */
+#table { position: fixed; right: 2.2vw; top: 18vh; width: 19rem; }
+#table .hd { text-align: center; font-size: 1.25rem; color: #f6d27a; letter-spacing: 0.12rem; margin-bottom: 0.4rem; }
+.card { position: relative; display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.45rem; padding: 0.4rem 0.7rem;
+  background: linear-gradient(90deg, rgba(20,12,6,0.82), rgba(20,12,6,0.6)); border: 0.12rem solid rgba(246,210,122,0.45); border-radius: 0.4rem;
+  transform-origin: 20% 100%; transition: opacity 0.6s, filter 0.6s; }
+.card.you { border-color: #f6d27a; box-shadow: 0 0 0.6rem rgba(246,210,122,0.35); }
+.card .face { width: 2.6rem; height: 2.6rem; flex: none; background: url(img/drinking_horn.png) center / contain no-repeat; }
+.card.you .face { background-image: url(img/crown.png); }
+.card .nm { font-size: 1.2rem; line-height: 1.3rem; }
+.card .mugs { display: flex; flex-wrap: wrap; gap: 0.12rem; margin-top: 0.2rem; }
+.card .mugs i { width: 1.4rem; height: 1.4rem; background: url(img/mead.png) center / contain no-repeat; opacity: 0.3; filter: grayscale(1); }
+.card .mugs i.f { opacity: 1; filter: none; }
+.card .mugs i.new { animation: fillIn 0.5s ease-out; }
+.card.sway { animation: cardSway var(--sp, 3s) ease-in-out infinite alternate; }
+@keyframes cardSway { from { transform: rotate(calc(var(--sw, 0) * -1deg)); } to { transform: rotate(calc(var(--sw, 0) * 1deg)); } }
+.card.drank { animation: drank 0.5s ease-out; }
+@keyframes drank { 0% { transform: none; } 40% { transform: translateX(-0.6rem) scale(1.04); } 100% { transform: none; } }
+.card.out { opacity: 0.55; filter: grayscale(0.85); transform: rotate(4deg); }
+.card.falling { animation: fall 1.1s cubic-bezier(.5,-0.3,.7,1.4) forwards; }
+@keyframes fall { 0% { transform: none; } 30% { transform: rotate(-8deg); } 70% { transform: rotate(14deg) translateY(0.4rem); } 100% { transform: rotate(4deg); } }
+.card .stamp { position: absolute; right: 0.4rem; top: 50%; margin-top: -0.9rem; padding: 0.1rem 0.5rem; font-size: 0.95rem; letter-spacing: 0.1rem;
+  color: #ff8a6a; border: 0.12rem solid #c2552f; border-radius: 0.25rem; transform: rotate(-12deg); text-transform: uppercase; background: rgba(0,0,0,0.45); }
+.card .stamp.slam { animation: slam 0.45s ease-out; }
+@keyframes slam { 0% { transform: rotate(-12deg) scale(3); opacity: 0; } 100% { transform: rotate(-12deg) scale(1); opacity: 1; } }
+
+/* ---------------- banners */
+#banner { position: fixed; left: 0; right: 0; top: 9vh; text-align: center; pointer-events: none; opacity: 0; }
+#banner .big { font-size: 4.4rem; letter-spacing: 0.7rem; text-transform: uppercase; color: #f6d27a; }
+#banner .small { font-size: 1.6rem; color: #f6e7c8; margin-top: 0.2rem; }
+#banner.show { animation: banner 2.2s ease-out forwards; }
+@keyframes banner { 0% { opacity: 0; transform: translateX(-30vw) skewX(-12deg); } 18% { opacity: 1; transform: translateX(1.5vw) skewX(4deg); }
+  26% { transform: none; } 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(25vw); } }
+#cd { position: fixed; left: 0; right: 0; top: 34vh; text-align: center; font-size: 9rem; color: #fff0c8; pointer-events: none; }
+#cd:empty { display: none; }
+#cd.tick { animation: cdTick 1s ease-out; }
+@keyframes cdTick { 0% { transform: scale(2.2); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.85); opacity: 0.2; } }
+#win { position: fixed; inset: 0; pointer-events: none; text-align: center; opacity: 0; }
+#win.show { animation: winIn 4.6s ease-out forwards; }
+@keyframes winIn { 0% { opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+#win .glow { position: absolute; left: 50%; top: 30vh; width: 70rem; height: 26rem; margin: -13rem 0 0 -35rem; background: radial-gradient(ellipse, rgba(246,210,122,0.35), rgba(0,0,0,0) 65%); }
+#win .t1 { position: relative; margin-top: 22vh; font-size: 5.2rem; letter-spacing: 0.6rem; color: #f6d27a; text-transform: uppercase; animation: winT 0.8s cubic-bezier(.2,1.6,.4,1); }
+#win .t2 { position: relative; font-size: 2.4rem; color: #fff0c8; margin-top: 0.5rem; }
+@keyframes winT { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.coin { position: fixed; top: -6vh; width: 3rem; height: 3rem; background: url(img/septim.png) center / contain no-repeat; pointer-events: none;
+  animation: coinFall var(--t, 2.4s) cubic-bezier(.3,.1,.6,1) forwards; filter: drop-shadow(0 0.2rem 0.3rem rgba(0,0,0,0.7)); }
+@keyframes coinFall { 0% { transform: translateY(0) rotateY(0deg) rotate(0deg); opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(112vh) rotateY(1080deg) rotate(var(--r, 90deg)); opacity: 0; } }
+</style>
+</head>
+<body data-fx="fade petals candle">
+<div id="haze"></div>
+<div id="flash"></div>
+
+<div id="join" class="ink">
+  <div class="horn"></div>
+  <h1>Drinking Contest</h1>
+  <div class="rule" id="jrule"></div>
+  <div class="best" id="jbest"></div>
+  <span class="go" id="jgo"></span>
+  <div class="keys" id="jkeys">E, Space or Enter: join · Q: leave</div>
+</div>
+
+<div id="table" class="ink hide"><div class="hd" id="thd"></div><div id="cards"></div></div>
+
+<div id="stage" class="ink hide">
+  <div id="prompt"></div>
+  <div id="gauge">
+    <div id="mugwrap"><div id="mug"></div><div id="foam"></div></div>
+    <div id="track"><div class="edge l"></div><div class="edge r"></div><div id="green"></div><div id="bead"></div></div>
+    <div id="pop" class="ink"></div></div>
+  <div id="timer"><div id="tfill"></div></div>
+  <div id="meter"></div>
+  <div id="mcount"></div>
+  <div id="keys">E, Space or Enter when the bead is in the green · a miss spills it · too slow and you gulp it in a rush · Q: give up</div>
+</div>
+
+<div id="banner" class="ink"><div class="big" id="bbig"></div><div class="small" id="bsmall"></div></div>
+<div id="cd" class="ink"></div>
+<div id="win" class="ink"><div class="glow"></div><div class="t1">Last one standing</div><div class="t2" id="wpot"></div></div>
+
+<script>
+(function () {
+  var st = { on: false, entry: 25, pot: 0, round: 0, drunk: 0, max: 8, armed: false, zone: 0.36, wob: 0.8, rivals: [], last: '', gold: 0, ok: true, best: 0 };
+  var pos = 0.5, phase = 0, lastT = 0, sent = false, lastEvn = -1, prevDrunk = 0, prevD = {};
+  var tKey = '', tStart = 0;   // 1.06: the round timer
+  function $(id) { return document.getElementById(id); }
+  function send(s) { if (window.gsDrinkMsg) window.gsDrinkMsg(s); }
+  function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  // the foam's bubbles (made once)
+  (function () { var f = $('foam'); for (var i = 0; i < 9; i++) { var b = document.createElement('i'); b.style.left = (6 + i * 10) + '%';
+    b.style.animationDelay = (i * 0.17 % 1.6).toFixed(2) + 's'; b.style.width = b.style.height = (0.45 + (i % 3) * 0.2) + 'rem'; f.appendChild(b); } })();
+
+  function drawJoin() {
+    $('jrule').textContent = 'Entry ' + st.entry + ' gold. Drink until only one is left at the table.';
+    $('jbest').textContent = st.best > 0 ? 'Your best: ' + st.best + ' mugs' : '';
+    $('jgo').textContent = 'Join (' + st.entry + ' gold)';
+    $('jgo').classList.toggle('off', !st.ok || st.gold < st.entry);
+  }
+  function card(name, mugs, cls) {
+    var c = document.createElement('div'); c.className = 'card ' + (cls || '');
+    var f = document.createElement('div'); f.className = 'face'; c.appendChild(f);
+    var b = document.createElement('div'); var n = document.createElement('div'); n.className = 'nm'; n.textContent = name; b.appendChild(n);
+    var m = document.createElement('div'); m.className = 'mugs';
+    for (var i = 0; i < st.max; i++) { var k = document.createElement('i'); if (i < mugs) k.className = 'f'; m.appendChild(k); }
+    b.appendChild(m); c.appendChild(b); return c;
+  }
+  function drawTable() {
+    $('thd').textContent = 'Round ' + st.round + ' · pot ' + st.pot + ' gold';
+    var box = $('cards'); box.innerHTML = '';
+    var you = card('You', st.mugs, 'you' + (st.drunk >= 3 ? ' sway' : ''));   // 1.06: the mugs you drank (as theirs)
+    you.style.setProperty('--sw', Math.min(6, st.drunk * 0.7)); you.style.setProperty('--sp', Math.max(1.1, 3.2 - st.drunk * 0.25) + 's');
+    box.appendChild(you);
+    st.rivals.forEach(function (r, i) {
+      var d = r.d | 0, c = card(r.n, d, r.in ? (d >= 3 ? 'sway' : '') : 'out');
+      c.id = 'rc' + i;
+      c.style.setProperty('--sw', Math.min(7, d * 0.8)); c.style.setProperty('--sp', Math.max(1.0, 3.4 - d * 0.3) + 's');
+      if (!r.in) { var s = document.createElement('span'); s.className = 'stamp'; s.textContent = 'Under the table'; c.appendChild(s); }
+      box.appendChild(c);
+    });
+  }
+  function drawStage() {
+    $('prompt').textContent = st.armed ? 'Drink when the bead is in the green!' : (st.last || '');
+    $('prompt').classList.toggle('go', !!st.armed);
+    var m = $('meter'); m.innerHTML = '';
+    for (var i = 0; i < st.max; i++) {
+      var s = document.createElement('span');
+      if (i < st.drunk) s.className = 'f' + (i >= st.max - 2 ? ' hot' : '') + (i >= prevDrunk ? ' new' : '');
+      m.appendChild(s);
+    }
+    $('mcount').textContent = 'Drunk: ' + st.drunk + ' of ' + st.max + (st.drunk >= st.max - 2 ? ' - careful!' : '');   // 1.06 (the meter is how drunk you are)
+    $('mcount').classList.toggle('hot', st.drunk >= st.max - 2);
+    $('gauge').classList.toggle('off', !st.armed);
+    // the steady (green) middle: st.zone of the bar (the same rule as before: |pos - 0.5| * 2 <= zone)
+    $('green').style.left = (50 - st.zone * 47).toFixed(1) + '%'; $('green').style.width = (st.zone * 94).toFixed(1) + '%';
+  }
+  function draw() {
+    $('join').classList.toggle('hide', st.on);
+    $('stage').classList.toggle('hide', !st.on);
+    $('table').classList.toggle('hide', !st.on);
+    $('haze').style.opacity = st.on || st.drunk > 0 ? Math.min(1, st.drunk / Math.max(1, st.max) * 1.1) : 0;
+    if (st.on) { drawTable(); drawStage(); } else drawJoin();
+  }
+
+  // ---- the animations of what just happened
+  function pop(text, cls) { var p = $('pop'); p.textContent = text; p.className = 'ink ' + (cls || ''); restart(p, 'show'); }
+  function spill() {
+    restart(document.body, 'shake'); restart($('flash'), 'spill'); $('flash').className = 'spill';
+    pop('Spilled!', 'bad');
+    var g = $('gauge'), mr = $('mug').getBoundingClientRect(), gr = g.getBoundingClientRect();
+    for (var i = 0; i < 14; i++) {
+      var d = document.createElement('div'); d.className = 'drop';
+      var x0 = mr.left - gr.left + mr.width / 2, y0 = mr.top - gr.top + mr.height * 0.25;
+      d.style.left = x0 + 'px'; d.style.top = y0 + 'px'; g.appendChild(d);
+      var ang = (Math.random() * 140 - 70) * Math.PI / 180, sp = 60 + Math.random() * 120;
+      d.style.setProperty('--x1', (Math.sin(ang) * sp).toFixed(0) + 'px'); d.style.setProperty('--y1', (-Math.cos(ang) * sp * 0.6).toFixed(0) + 'px');
+      d.style.setProperty('--x2', (Math.sin(ang) * sp * 1.6).toFixed(0) + 'px'); d.style.setProperty('--y2', (sp * 0.9).toFixed(0) + 'px');
+      d.style.setProperty('--t', (0.7 + Math.random() * 0.3).toFixed(2) + 's');
+      setTimeout(function (el) { return function () { el.remove(); }; }(d), 1100);
+    }
+  }
+  function gulp() { restart($('mug'), 'gulp'); $('flash').className = ''; restart($('flash'), 'gulp'); pop('Gulp!'); }
+  function banner(big, small) { $('bbig').textContent = big; $('bsmall').textContent = small || ''; restart($('banner'), 'show'); }
+  function coins(n) {
+    for (var i = 0; i < n; i++) {
+      var c = document.createElement('div'); c.className = 'coin';
+      c.style.left = (Math.random() * 96) + 'vw'; c.style.setProperty('--t', (1.8 + Math.random() * 1.8).toFixed(2) + 's');
+      c.style.setProperty('--r', (Math.random() * 720 - 360).toFixed(0) + 'deg'); c.style.animationDelay = (Math.random() * 1.6).toFixed(2) + 's';
+      document.body.appendChild(c);
+      setTimeout(function (el) { return function () { el.remove(); }; }(c), 4200);
+    }
+  }
+  function event(ev) {
+    if (!ev) return;
+    var p = ev.split(':'), k = p[0], v = p[1];
+    if (k === 'gulp') gulp();
+    else if (k === 'spill') spill();
+    else if (k === 'hic') pop('hic!', 'hic');
+    else if (k === 'round') banner('Round ' + v, st.pot ? 'Pot ' + st.pot + ' gold' : '');
+    else if (k === 'rd') { var c = $('rc' + v); if (c) { restart(c, 'drank'); var ms = c.querySelectorAll('.mugs i.f'); if (ms.length) ms[ms.length - 1].classList.add('new'); } }
+    else if (k === 'ro') { var o = $('rc' + v); if (o) { o.classList.remove('sway'); restart(o, 'falling'); var s = o.querySelector('.stamp'); if (s) restart(s, 'slam'); } }
+    else if (k === 'win') { $('wpot').textContent = '+' + v + ' gold'; restart($('win'), 'show'); coins(Math.min(60, 18 + (parseInt(v, 10) | 0) / 10)); }
+  }
+
+  function drink() {
+    if (!st.on || !st.armed || sent) return;
+    sent = true;   // (one press per answer from the game)
+    send('drink;' + pos.toFixed(3));
+  }
+  function frame(t) {   // the swing: two waves (a drunk hand is not regular), faster with every drink
+    var dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0; lastT = t;
+    phase += dt * st.wob * 2.2;
+    pos = 0.5 + 0.47 * (0.72 * Math.sin(phase) + 0.28 * Math.sin(phase * 2.37 + 1.3));
+    $('bead').style.left = (3 + pos * 94).toFixed(2) + '%';
+    $('mugwrap').style.transform = 'translateX(' + ((pos - 0.5) * 6).toFixed(2) + 'rem) rotate(' + ((pos - 0.5) * 40).toFixed(1) + 'deg)';
+    $('gauge').classList.toggle('in', st.on && st.armed && Math.abs(pos - 0.5) * 2 <= st.zone);
+    // 1.06: the round's clock (starts when your mug is full; a spill does not stop it)
+    var key = st.on && st.armed && st.limit > 0 ? 'r' + st.round : '';
+    if (key !== tKey) { tKey = key; tStart = t; }
+    $('timer').classList.toggle('off', !key);
+    if (key) {
+      var left = Math.max(0, 1 - (t - tStart) / 1000 / st.limit);
+      $('tfill').style.width = (left * 100).toFixed(1) + '%'; $('tfill').classList.toggle('low', left < 0.3);
+      if (left <= 0 && !sent) { sent = true; send('late'); }
+    }
+    requestAnimationFrame(frame);
+  }
+  var cdTimer = null;   // the 3-2-1 before the first mug (the page counts it down by itself)
+  function countdown(n, go) {
+    if (cdTimer) return;
+    var el = $('cd'); el.textContent = n; restart(el, 'tick');
+    cdTimer = setInterval(function () {
+      n--;
+      if (n > 0) { el.textContent = n; restart(el, 'tick'); return; }
+      el.textContent = go; restart(el, 'tick'); clearInterval(cdTimer); cdTimer = null;
+      setTimeout(function () { if (!cdTimer) el.textContent = ''; }, 900);
+    }, 1000);
+  }
+  window.gsDrink = function (j) {
+    try { var d = typeof j === 'string' ? JSON.parse(j) : j; } catch (e) { return; }
+    prevDrunk = st.drunk;
+    st.on = !!d.on; st.entry = d.entry | 0; st.pot = d.pot | 0; st.round = d.round | 0; st.drunk = d.drunk | 0; st.max = d.max | 0 || 8;
+    st.armed = !!d.armed; st.rivals = d.rivals || []; st.last = d.last || ''; st.gold = d.gold | 0; st.ok = d.ok !== false;
+    st.zone = +d.zone || 0.36; st.wob = +d.wob || 0.8; sent = false; st.best = d.best | 0;
+    st.mugs = d.mugs | 0; st.limit = +d.limit || 0;
+    if (!st.on && prevDrunk > 0 && st.drunk === 0) prevDrunk = 0;
+    if ((d.count | 0) > 0) countdown(d.count | 0, 'Drink!');
+    draw();
+    var evn = d.evn | 0;
+    if (lastEvn < 0) lastEvn = evn;                       // (a page just loaded: no replay of an old event)
+    else if (evn !== lastEvn) { lastEvn = evn; event(d.ev || ''); }
+  };
+  $('jgo').onclick = function () { send('join'); };
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase();
+    if (e.repeat) return;
+    if (k === ' ' || k === 'enter' || k === 'e') { e.preventDefault(); if (st.on) drink(); else send('join'); return; }
+    if (k === 'escape' || k === 'q' || k === 'backspace') { e.preventDefault(); send('close'); }   // (the game takes Escape for its pause menu)
+  });
+  draw();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* 0.1.38 (his note: no sound on the buttons): a click on anything pressable (a pointer cursor, not greyed out) - the DLL plays the game's menu click */
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !window.gsClick) return;
+  for (var el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (el.classList && (el.classList.contains('off') || el.classList.contains('locked'))) return;
+    if (getComputedStyle(el).cursor === 'pointer') { window.gsClick('c'); return; }
+  }
+}, true);
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

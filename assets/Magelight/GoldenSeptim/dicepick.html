@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>The Golden Septim - your dice</title>
+<style>
+/* 0.1.22 (his wish): the dice tables' clickable panel - shown on your move only (the game goes on, you get a cursor).
+   Click a die to pick it, a button to roll / throw / bank. The real dice on the table follow (dice.cpp).
+   The DLL calls gsPick({...}); a click calls gsDiceKey("key:<scancode>") - the same as the keys 1-6, Enter, B. */
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; width: 100%; height: 100%; }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #efe4cc; user-select: none; }
+#box { display: none; position: absolute; left: 50%; bottom: 7vh; transform: translateX(-50%); min-width: 560px; max-width: 900px;
+  padding: 12px 22px 14px; box-sizing: border-box; text-align: center;
+  background: linear-gradient(rgba(14, 10, 7, 0.6), rgba(14, 10, 7, 0.6)), url(img/panel_oak.jpg) center / cover;   /* 0.1.34: his oak panel */ border: 2px solid #8a6a3a; border-radius: 6px; box-shadow: 0 0 12px rgba(0,0,0,0.6); }
+/* 0.1.36 (his wish: "show the real red panel we use on the table, with the real placement of the dice"): on your move the
+   panel is your dice tray itself, seen from above - his red leather in the oak rim with the brass corners - and every die
+   lies where it lies on the table (x / y / turn from the DLL). The others' trays smaller above it, as across the table.
+   No box behind it: only the trays, the words and the round buttons over the game. 1 table unit = --u. */
+#box.top { --u: 2.7vh; min-width: 0; width: auto; max-width: 96vw; bottom: 3vh; padding: 0; border: 0; background: none; box-shadow: none;
+  text-shadow: 0 0 0.3vh #000, 0 0 0.6vh #000, 0 0.1vh 0.2vh #000; }
+#others { display: flex; justify-content: center; gap: 2.4vh; flex-wrap: wrap; margin: 0 0 1vh; }
+#others:empty { display: none; }
+.rt { position: relative; display: inline-block; box-sizing: border-box; border-radius: calc(var(--u) * 0.9);
+  border: calc(var(--u) * 1.4) solid #4a2e18; border-image: url(img/tray_oak.jpg) 40 stretch;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,0.5) 100%), url(img/tray_leather.jpg) center / calc(var(--u) * 12);
+  box-shadow: 0 0.8vh 2vh rgba(0,0,0,0.8), inset 0 0.4vh 1.4vh rgba(0,0,0,0.85); }
+.rt .cn { position: absolute; width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); background: radial-gradient(circle at 35% 35%, #f0cf86, #96743c 60%, #5a4220);
+  border-radius: 0.3vh; box-shadow: 0 0.1vh 0.3vh #000; }
+.rt .cn.a { left: calc(var(--u) * -1.5); top: calc(var(--u) * -1.5); } .rt .cn.b { right: calc(var(--u) * -1.5); top: calc(var(--u) * -1.5); }
+.rt .cn.c { left: calc(var(--u) * -1.5); bottom: calc(var(--u) * -1.5); } .rt .cn.d { right: calc(var(--u) * -1.5); bottom: calc(var(--u) * -1.5); }
+.rt .dd { position: absolute; width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); margin: calc(var(--u) * -1.2) 0 0 calc(var(--u) * -1.2);
+  background: center / 100% 100% no-repeat; border-radius: 0.6vh; filter: drop-shadow(0.25vh 0.45vh 0.35vh rgba(0,0,0,0.75)); transition: transform 0.12s; }
+.rt .dd.pick { cursor: pointer; }
+.rt .dd.pick:hover { filter: drop-shadow(0 0 0.8vh rgba(255,220,140,0.9)) drop-shadow(0.25vh 0.45vh 0.35vh rgba(0,0,0,0.75)); }
+.rt .dd.sel { filter: drop-shadow(0 0 0.5vh #ffd98a) drop-shadow(0 0 1.2vh rgba(255,200,110,0.9)) drop-shadow(0.4vh 0.9vh 0.5vh rgba(0,0,0,0.7)); }
+.rt .dd .nn { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * -1.05); text-align: center; font-size: 1.3vh; color: #f3e3c3; }
+.ot { text-align: center; }
+.ot .who { font-size: 1.6vh; color: #f3e3c3; margin-bottom: 0.4vh; letter-spacing: 0.1vh; }
+#box.top #mytray { display: block; padding: 0; margin: 0.6vh 0 0; }
+#box.top #mytray .who { font-size: 1.7vh; margin-bottom: 0.6vh; color: #f3e3c3; }
+#aside { display: flex; justify-content: center; gap: 1vh; margin-top: 0.8vh; min-height: 0; }
+#aside .dd { position: relative; width: 3.6vh; height: 3.6vh; margin: 0; background: center / 100% 100% no-repeat; opacity: 0.85; }
+#box.top #status { display: block; margin: 0.6vh 0 0.4vh; font-size: 2vh; color: #f3e3c3; }
+#box.top #title { font-size: 1.6vh; color: #e0a24a; letter-spacing: 0.2vh; text-transform: uppercase; }
+#box.top #acts { margin-top: 1.4vh; gap: 2.4vh; }
+#box.top .act.art { background: none; padding: 0; width: 10vh; color: #f3e3c3; font-size: 1.6vh; text-shadow: inherit; }
+#box.top .act.art img { display: block; width: 7.4vh; height: 7.4vh; margin: 0 auto 0.3vh; border-radius: 50%; box-shadow: 0 0.3vh 0.8vh rgba(0,0,0,0.8); transition: transform 0.1s; }
+#box.top .act.art:hover img { transform: scale(1.07); box-shadow: 0 0 1.2vh 0.3vh rgba(246,216,140,0.65), 0 0.3vh 0.8vh rgba(0,0,0,0.8); }
+#box.top .act.art small { display: block; margin: 0; color: #c9b48a; }
+#box.top .act:not(.art) { box-shadow: 0 0.2vh 0.6vh #000; }
+#box.top #off { color: #d8caa8; right: -6vh; top: 0; font-size: 1.4vh; }
+#title { font-size: 18px; color: #e0a24a; letter-spacing: 1px; }
+#off { position: absolute; right: 10px; top: 8px; font-size: 13px; color: #b9a88a; cursor: pointer; }
+#off:hover { color: #efe4cc; }
+#status { font-size: 16px; margin: 4px 0 10px; min-height: 20px; }
+#dice { display: flex; justify-content: center; gap: 14px; margin: 6px 0 10px; }
+.die { width: 64px; height: 64px; border-radius: 10px; background: #f1ead8; box-shadow: inset 0 -3px 0 #c9bfa4;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 8px; box-sizing: border-box;
+  position: relative; transition: transform 0.12s; }
+.die.pic { background-color: transparent; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; box-shadow: none; }
+.die.pic.sel { box-shadow: 0 0 0 3px #e0a24a; }
+.die.pick { cursor: pointer; }
+.die.pick:hover { transform: translateY(-3px); }
+.die.sel { transform: translateY(-8px); box-shadow: 0 0 0 3px #e0a24a, inset 0 -3px 0 #c9bfa4; }
+.die.aside { opacity: 0.4; }
+.pip { width: 11px; height: 11px; border-radius: 50%; background: #2a1d12; align-self: center; justify-self: center; visibility: hidden; }
+.pip.on { visibility: visible; }
+.num { position: absolute; bottom: -20px; left: 0; right: 0; font-size: 13px; color: #b9a88a; }
+#acts { display: flex; justify-content: center; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+.act { padding: 7px 18px; font-size: 16px; color: #1c140c; background: #e0a24a; border: 0; border-radius: 4px; cursor: pointer;
+  font-family: inherit; }
+.act:hover { background: #f0b65e; }
+.act small { color: #5a4020; margin-left: 6px; font-size: 12px; }
+/* 0.1.33 (his test: Liar's Dice "integrate the UI like the other games"): the bid to beat, your bid - how many (- / +) and
+   which face (click a die) - then Bid or "Liar!". The keys still work (Up/Down, Left/Right or 1-6, Enter, L). */
+#liar { display: none; margin: 4px 0 0; }
+#liar .cur { font-size: 16px; color: #b9a88a; margin-bottom: 8px; }
+#liar .cur b { color: #e0a24a; font-weight: normal; font-size: 19px; }
+#liar .pick { display: flex; justify-content: center; align-items: center; gap: 10px; }
+#liar .cnt { display: flex; align-items: center; gap: 6px; font-size: 26px; min-width: 120px; justify-content: center; }
+#liar .step { width: 34px; height: 34px; font-size: 22px; line-height: 30px; padding: 0; color: #1c140c; background: #e0a24a; border: 0;
+  border-radius: 4px; cursor: pointer; font-family: inherit; }
+#liar .step:hover { background: #f0b65e; }
+#liar .x { color: #b9a88a; font-size: 18px; }
+#liar .faces { display: flex; gap: 6px; }
+#liar .faces .die { width: 40px; height: 40px; padding: 5px; border-radius: 7px; cursor: pointer; }
+#liar .faces .pip { width: 7px; height: 7px; }
+#liar .faces .die.sel { transform: translateY(-5px); }
+#mine { font-size: 13px; color: #b9a88a; margin-top: 2px; }
+/* 0.1.43 (his test: "no mouse support to select a cup"): the shell game - every cup on the table is a click area, an
+   arrow stands over the one under the mouse (or the one chosen with the keys). The DLL sends where the cups are. */
+#shell { display: none; position: absolute; inset: 0; }
+#shell .cup { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); cursor: pointer; }
+#shell .arrow { position: absolute; transform: translate(-50%, -100%); width: 0; height: 0; pointer-events: none;
+  border-left: 1.3vh solid transparent; border-right: 1.3vh solid transparent; border-top: 2.2vh solid #ffd98a;
+  filter: drop-shadow(0 0 0.4vh #000) drop-shadow(0 0 0.8vh rgba(255, 200, 90, 0.7)); animation: bob 0.9s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { margin-top: -0.6vh; } 50% { margin-top: 0.4vh; } }
+#shell .tip { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); font-size: 2.1vh; color: #f3e6c6;
+  text-shadow: 0 0 0.3vh #000, 0 0 0.6vh #000, 0 0.1vh 0.2vh #000; white-space: nowrap; pointer-events: none; }
+#shell #soff { position: absolute; right: 2vh; bottom: 3vh; font-size: 1.6vh; color: #d8c8a6; cursor: pointer;
+  text-shadow: 0 0 0.3vh #000, 0 0 0.6vh #000; }
+</style>
+</head>
+<body data-fx="fade candle">
+<div id="box">
+  <div id="off" title="Back to the keys (1-6, Enter, B)">Use keys ×</div>
+  <div id="title"></div>
+  <div id="others"></div>
+  <div id="status"></div>
+  <div id="mine"></div>
+  <div id="mytray"><div id="dice"></div></div>
+  <div id="aside"></div>
+  <div id="liar"><div class="cur" id="lcur"></div><div class="pick" id="lpick"></div></div>
+  <div id="acts"></div>
+</div>
+<div id="shell"><div id="scups"></div><div class="arrow" id="sarrow"></div><div class="tip" id="stip">Click the cup with the septim under it</div><div id="soff">Use keys ×</div></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// which of the 9 cells has a pip, for 1..6
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+// 0.1.36c: the keys as he set them on the House Signals board (the DLL sends them: gsKeys); the page sends the game's own codes
+let KEYS = {};
+window.gsKeys = function (k) { KEYS = typeof k === "string" ? JSON.parse(k) : (k || {}); };
+const vkOf = (id, d) => (KEYS[id] && KEYS[id].vk) || d;
+// 0.1.36c: the key shown on a move - E (the main move) / his bank and Liar! keys (gsKeys)
+const KEYNAME = new Proxy({}, { get: (_, c) => ({ 28: (KEYS.main && KEYS.main.n) || "E", 48: (KEYS.bank && KEYS.bank.n) || "B", 46: (KEYS.liar && KEYS.liar.n) || "C", 38: (KEYS.leave && KEYS.leave.n) || "L" })[c] });
+// 0.1.34: his dice pictures (img/die_1..6.png) instead of drawn pips
+const PIC = v => PIPS[v] ? ` style="background-image:url(img/die_${v}.png)"` : "";
+function send(code) { if (window.gsDiceKey) window.gsDiceKey("key:" + code); }
+function die(d) {
+  const on = PIPS[d.v] || [];
+  let h = "";
+  for (let i = 0; i < 9; ++i) h += `<div class="pip${on.includes(i) ? " on" : ""}"></div>`;
+  const cls = "die" + (d.n ? " pick" : "") + (d.sel ? " sel" : "") + (d.aside ? " aside" : "") + (PIPS[d.v] ? " pic" : "");
+  return `<div class="${cls}" data-n="${d.n || 0}"${PIC(d.v)}>${PIPS[d.v] ? "" : h}${d.n ? `<div class="num">${d.n}</div>` : ""}</div>`;
+}
+// 0.1.35c: his round buttons for the moves
+function art(a) {
+  const t = String(a.t || "").toLowerCase();
+  const n = t.startsWith("roll") || t.startsWith("play again") ? "roll" : t.startsWith("throw") ? "throw" : t.startsWith("stand") || t.startsWith("keep") ? "keep"
+          : t.startsWith("next") ? "next" : t.startsWith("quit") || t.startsWith("leave") ? "leave" : t.indexOf("bank") >= 0 ? "keep" : t.startsWith("bid") ? "raise" : t.indexOf("liar") >= 0 ? "look" : "";
+  return n;
+}
+// 0.1.36: a real tray from above. The tray is 20 x 14 table units outside (the oak rim 1.4 each side); x right, y away
+// from you (up on the screen); r the die's turn. a_pick: your own (the dice are clicked)
+function realTray(dice, u, pick) {
+  let h = `<div class="rt" style="--u:${u};width:calc(var(--u)*20);height:calc(var(--u)*14)"><div class="cn a"></div><div class="cn b"></div><div class="cn c"></div><div class="cn d"></div>`;
+  (dice || []).forEach(d => {
+    if (d.aside) return;
+    const x = 8.6 + (d.x || 0), y = 5.6 - (d.y || 0);   // inside the rim: 17.2 x 11.2
+    const cls = "dd" + (pick && d.n ? " pick" : "") + (d.sel ? " sel" : "");
+    const lift = d.sel ? ` translateY(calc(var(--u) * -0.5)) scale(1.08)` : "";
+    h += `<div class="${cls}" data-n="${d.n || 0}" style="left:calc(var(--u)*${x.toFixed(2)});top:calc(var(--u)*${y.toFixed(2)});` +
+      `background-image:url(img/die_${d.v}.png);transform:rotate(${(-(d.r || 0)).toFixed(2)}rad)${lift}">${pick && d.n ? `<div class="nn">${d.n}</div>` : ""}</div>`;
+  });
+  return h + `</div>`;
+}
+function tray(o) {
+  return `<div class="ot"><div class="who">${esc(o.name)}</div>${realTray(o.dice, "1.15vh", false)}</div>`;
+}
+// 0.1.43: the shell game's cups (o.shell: sel = the chosen slot, cups = [{s, x, y, r, top}] in screen parts, y down)
+let shellSel = -1, shellHover = -1, shellCups = [];
+function shellArrow() {
+  const vw = window.innerWidth, vh = window.innerHeight, show = shellHover >= 0 ? shellHover : shellSel;
+  const c = shellCups.find(x => x.s === show);
+  $("sarrow").style.display = c ? "block" : "none";
+  if (c) { $("sarrow").style.left = (c.x * vw) + "px"; $("sarrow").style.top = (Math.min(c.top, c.y) * vh - 0.006 * vh) + "px"; }
+}
+function drawShell(S) {
+  const vw = window.innerWidth;
+  shellSel = S.sel;
+  shellCups = S.cups || [];
+  $("scups").innerHTML = shellCups.map(c => {
+    const r = Math.max(18, c.r * vw * 1.25);
+    return `<div class="cup" data-s="${c.s}" style="left:${c.x * 100}%;top:${c.y * 100}%;width:${2 * r}px;height:${2 * r}px"></div>`;
+  }).join("");
+  shellArrow();
+}
+window.gsPick = function (o) {
+  if (typeof o === "string") { try { o = JSON.parse(o); } catch (e) { return; } }
+  if (o.shell) { $("box").style.display = "none"; $("shell").style.display = "block"; drawShell(o.shell); return; }
+  $("shell").style.display = "none"; shellHover = -1;
+  $("box").style.display = "block";
+  const top = !o.liar;   // the table from above (Liar's Dice keeps its own bid row)
+  $("box").classList.toggle("top", top);
+  $("others").innerHTML = top ? (o.others || []).map(tray).join("") : "";
+  $("mytray").className = "";
+  $("mytray").querySelector(".who") && $("mytray").querySelector(".who").remove();
+  if (top) $("mytray").insertAdjacentHTML("afterbegin", `<div class="who">${(o.dice || []).some(d => d.n) ? "Click the dice to throw again" : "Your tray"}</div>`);
+  $("title").textContent = (o.game || "") + (o.bet ? "  ·  " + o.bet + " gold" : "");
+  $("status").textContent = o.status || "";
+  // 0.1.36: from above - your tray with the dice where they lie (an older DLL without x / y: the row as before)
+  const real = top && (o.dice || []).some(d => d.x !== undefined);
+  $("dice").style.display = real ? "block" : "";
+  $("dice").innerHTML = real ? realTray(o.dice, "2.7vh", true) : (o.dice || []).map(die).join("");
+  $("aside").innerHTML = real ? (o.dice || []).filter(d => d.aside).map(d => `<div class="dd" style="background-image:url(img/die_${d.v}.png)"></div>`).join("") : "";
+  const L = o.liar;   // 0.1.33: Liar's Dice
+  $("mine").textContent = L ? "Your dice (only you see them)" : "";
+  $("liar").style.display = L ? "block" : "none";
+  if (L) {
+    $("lcur").innerHTML = L.bid && L.bid !== "-" ? `The bid to beat: <b>${esc(L.bid)}</b>${L.bidBy ? " &nbsp;by " + esc(L.bidBy) : ""}` +
+      `<br><span style="font-size:13px">${L.total} dice on the table</span>` : `No bid yet: you open. <span style="font-size:13px">(${L.total} dice on the table)</span>`;
+    if (L.on) {
+      let f = "";
+      for (let v = 1; v <= 6; ++v) {
+        const on = PIPS[v]; let h = "";
+        for (let i = 0; i < 9; ++i) h += `<div class="pip${on.includes(i) ? " on" : ""}"></div>`;
+        f += `<div class="die pic${v === L.face ? " sel" : ""}" data-f="${v}"${PIC(v)}></div>`;
+      }
+      $("lpick").innerHTML = `<div class="cnt"><button class="step" data-c="208">&minus;</button><span>${L.count}</span>` +
+        `<button class="step" data-c="200">+</button></div><span class="x">&times;</span><div class="faces">${f}</div>`;
+    } else $("lpick").innerHTML = "";
+  }
+  $("acts").innerHTML = (o.acts || []).map(a => {
+    const n = top ? art(a) : "";
+    return n ? `<button class="act art" data-c="${a.c}"><img src="img/btn_${n}.png">${esc(a.t)}<small>${KEYNAME[a.c] || ""}</small></button>`
+             : `<button class="act" data-c="${a.c}">${esc(a.t)}<small>${KEYNAME[a.c] || ""}</small></button>`;
+  }).join("");
+};
+window.gsPickHide = function () { $("box").style.display = "none"; $("shell").style.display = "none"; shellHover = -1; };
+document.addEventListener("mousemove", e => {   // 0.1.43: the cup under the mouse gets the arrow (the DLL is told: the panel names it)
+  if ($("shell").style.display !== "block") return;
+  const c = e.target.closest("#shell .cup");
+  const s = c ? Number(c.dataset.s) : -1;
+  if (s === shellHover) return;
+  shellHover = s;
+  if (s >= 0 && s !== shellSel && window.gsDiceKey) window.gsDiceKey("sel:" + s);
+  shellArrow();
+});
+document.addEventListener("mousedown", e => {   // 0.1.38: on the press (the panel is drawn again on every update - a "click" got lost)
+  if (e.button !== 0) return;
+  const sc = e.target.closest("#shell .cup");   // 0.1.43: a cup = its key 1-5 (scancode slot + 2)
+  if (sc) { send(2 + Number(sc.dataset.s)); return; }
+  if (e.target.closest("#soff") && window.gsDiceKey) { window.gsDiceKey("off"); return; }
+  const d = e.target.closest(".die.pick, .dd.pick");
+  if (d) { send(1 + Number(d.dataset.n)); return; }   // die n = key n (scancode n + 1)
+  const fc = e.target.closest(".faces .die");
+  if (fc) { send(1 + Number(fc.dataset.f)); return; }   // 0.1.33 Liar's Dice: the face = key 1-6
+  const st = e.target.closest(".step");
+  if (st) { send(Number(st.dataset.c)); return; }       // - / + = Down / Up
+  const a = e.target.closest(".act");
+  if (a) { send(Number(a.dataset.c)); return; }
+  if (e.target.closest("#off") && window.gsDiceKey) window.gsDiceKey("off");
+});
+document.addEventListener("keydown", e => {   // the keys still work while the cursor is up
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") shellHover = -1;   // 0.1.43: the keys choose the cup again
+  if (e.key >= "1" && e.key <= "6") send(1 + Number(e.key));
+  else if (e.keyCode === vkOf("confirm", 13) || e.keyCode === vkOf("main", 69)) send(28);   // 0.1.36c: E is the main move too
+  else if (e.keyCode === vkOf("bank", 66)) send(48);
+  else if (e.keyCode === vkOf("liar", 67)) send(46);                 // 0.1.33 Liar's Dice (0.1.36c: C)
+  else if (e.keyCode === vkOf("leave", 76)) send(38);
+  else if (e.key === "ArrowUp") send(200); else if (e.key === "ArrowDown") send(208);
+  else if (e.key === "ArrowLeft") send(203); else if (e.key === "ArrowRight") send(205);
+});
+</script>
+<script>
+/* 0.1.38 (his note: no sound on the buttons): a click on anything pressable (a pointer cursor, not greyed out) - the DLL plays the game's menu click */
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !window.gsClick) return;
+  for (var el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (el.classList && (el.classList.contains('off') || el.classList.contains('locked'))) return;
+    if (getComputedStyle(el).cursor === 'pointer') { window.gsClick('c'); return; }
+  }
+}, true);
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

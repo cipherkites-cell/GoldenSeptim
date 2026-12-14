@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cloud District Hold'em</title>
+<style>
+/* Cloud District Hold'em - Magelight UI HUD page (shows only, takes no input; fullscreen, transparent, click-through).
+   0.5.0: in the game's own look (dark fading bands, thin light lines, plain light text) so it sits in Skyrim's HUD.
+   - #strip: bottom middle, over the table's edge: the board and your cards as pictures, your best hand, the keys.
+   - #panel: the side: players and their last moves, the pot, the log, the tournament.
+   Ultralight notes: no var() inside gradients, no big blurred shadows, a rounded box keeps one border colour all round. */
+html { font-size: calc(100vh / 74); }
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; height: 100%; }
+body { font-family: 'Futura Condensed', 'Futura', 'Segoe UI', 'Arial Narrow', Arial, sans-serif; color: #e9e6df; user-select: none; pointer-events: none;
+  text-shadow: 0 0 0.25rem #000, 0 0 0.12rem #000; }
+.hidden { display: none !important; }
+.muted { color: #a8a39a; }
+.line { height: 0.1rem; background: linear-gradient(to right, rgba(230,226,216,0), rgba(230,226,216,0.75) 20%, rgba(230,226,216,0.75) 80%, rgba(230,226,216,0)); }
+
+/* ---------------- the strip */
+#strip { position: absolute; left: 50%; bottom: 5vh; width: 64rem; margin-left: -32rem; display: none; }
+/* 0.1.38 (Golden Septim, his note: the action bar over the cards): the strip sits above the casino's action bar; the bar has the buttons, so no key prompts here */
+#strip { bottom: 22.5vh; }
+#strip .card, #strip .card img, #strip .card .face { width: 4.8rem; height: 6.72rem; }
+#strip .card .face { line-height: 6.72rem; font-size: 1.9rem; }
+#prompts { display: none !important; }
+#strip.on { display: block; }
+#band { padding: 0.55rem 3rem 0.6rem;
+  background: linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,0.72) 14%, rgba(0,0,0,0.72) 86%, rgba(0,0,0,0)); }
+#cardsRow { display: flex; align-items: flex-end; justify-content: center; gap: 2.2rem; }
+.group { display: flex; flex-direction: column; align-items: center; }
+.cap { font-size: 0.95rem; letter-spacing: 0.18rem; text-transform: uppercase; color: #a8a39a; margin-bottom: 0.3rem; }
+.cards { display: flex; gap: 0.45rem; align-items: flex-end; }
+.card { width: 5.6rem; height: 7.84rem; position: relative; }
+.card img, .card .face { width: 5.6rem; height: 7.84rem; display: block; border-radius: 0.3rem; }
+.card .face { background: #efe6cf; color: #222; font-size: 2.2rem; text-align: center; line-height: 7.84rem; text-shadow: none; font-family: Georgia, serif; }
+.card.slot { border: 0.1rem solid rgba(230,226,216,0.28); border-radius: 0.3rem; box-sizing: border-box; }
+.card.used { margin-bottom: 0.55rem; }
+.card.used img, .card.used .face { box-shadow: 0 0 0 0.14rem #f4efe2; }
+.card.dim { opacity: 0.5; }
+.card.new { animation: drop 0.35s ease-out; }
+@keyframes drop { from { opacity: 0; margin-bottom: 1.6rem; } to { opacity: 1; } }
+#potBox { display: flex; flex-direction: column; align-items: center; min-width: 7rem; }
+#potBig { font-size: 2.3rem; color: #fff; }
+#toCall { font-size: 1rem; color: #a8a39a; }
+#handText { font-size: 1.65rem; color: #fff; margin-top: 0.45rem; text-align: center; min-height: 1.9rem; letter-spacing: 0.04rem; }
+#handText:empty { display: none; }
+#winRow { text-align: center; font-size: 1.5rem; letter-spacing: 0.12rem; color: #fff; margin: 0.2rem 0 0.35rem; }
+#winRow.you { color: #ffd77a; }
+#turnRow { text-align: center; font-size: 1.05rem; letter-spacing: 0.3rem; text-transform: uppercase; color: #fff; margin: 0.35rem 0 0.15rem; }
+/* 0.7.8: the others' hands turned up (all in, the showdown) */
+#shownRow { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin: 0.45rem 0 0.1rem; }
+.sh2 { display: flex; flex-direction: column; align-items: center; }
+.sh2 .nm2 { font-size: 0.95rem; color: #d8d3c8; margin-bottom: 0.2rem; white-space: nowrap; }
+.sh2.won .nm2 { color: #ffd77a; }
+.sh2 .two { display: flex; gap: 0.25rem; }
+.sh2 .two img, .sh2 .two .face { width: 3.4rem; height: 4.76rem; border-radius: 0.2rem; display: block; }
+.sh2 .two .face { font-size: 1.4rem; line-height: 4.76rem; background: #efe6cf; color: #222; text-align: center; text-shadow: none; font-family: Georgia, serif; }
+.sh2 .hd { font-size: 0.9rem; color: #fff; margin-top: 0.2rem; white-space: nowrap; }
+#stripHint { text-align: center; font-size: 1.15rem; color: #d8d3c8; margin: 0.3rem 0 0.1rem; }
+#stripHint:empty { display: none; }
+#prompts { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.35rem 1.6rem; margin-top: 0.45rem; }
+#prompts:empty { display: none; }
+.pr { display: flex; align-items: center; gap: 0.45rem; font-size: 1.3rem; white-space: nowrap; }
+.pr.hot .t { color: #ffd77a; }
+.keys { display: flex; gap: 0.25rem; align-items: center; }
+/* a keyboard key, as the game draws them */
+.k { min-width: 1.55rem; height: 1.6rem; line-height: 1.6rem; padding: 0 0.35rem; box-sizing: border-box; text-align: center; font-size: 1.05rem;
+  border: 0.12rem solid #e9e6df; border-radius: 0.25rem; background: rgba(0,0,0,0.55); color: #fff; text-shadow: none; }
+/* a gamepad button */
+.b { width: 1.75rem; height: 1.75rem; line-height: 1.75rem; border-radius: 0.9rem; text-align: center; font-size: 1.05rem; color: #111; text-shadow: none; font-weight: bold; }
+.b.A { background: #6fb24a; } .b.B { background: #d0472f; } .b.X { background: #3b7fd0; } .b.Y { background: #e6b52a; }
+.sh { height: 1.5rem; line-height: 1.5rem; padding: 0 0.45rem; border-radius: 0.3rem; background: #d9d5cc; color: #111; font-size: 0.95rem; text-shadow: none; font-weight: bold; }
+.dp { width: 1.75rem; height: 1.75rem; line-height: 1.75rem; border-radius: 0.35rem; background: #d9d5cc; color: #111; text-align: center; font-size: 1rem; text-shadow: none; }
+
+/* ---------------- the side panel */
+#panel { position: absolute; right: 1.6rem; top: 12vh; width: 26rem; padding: 0.6rem 1.1rem 0.7rem; box-sizing: border-box; display: none;
+  background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.68) 1.5rem, rgba(0,0,0,0.68) 90%, rgba(0,0,0,0)); }
+#panel.on { display: block; }
+.title { font-size: 1.25rem; letter-spacing: 0.22rem; text-transform: uppercase; color: #fff; }
+.row { display: flex; align-items: baseline; gap: 0.6rem; }
+.between { justify-content: space-between; }
+#stakes { font-size: 1rem; }
+#head { margin-bottom: 0.3rem; }
+#how { margin: 0.2rem 0 0.3rem; font-size: 0.92rem; line-height: 1.2rem; color: #bdb7ab; font-style: italic; }   /* 0.1.41: what to do (no Rules button) */
+#hint { margin: 0.35rem 0; font-size: 1.05rem; line-height: 1.35rem; color: #d8d3c8; }
+#hint.turn { color: #fff; }
+#hint:empty { display: none; }
+#look { font-size: 0.95rem; color: #fff; margin: -0.1rem 0 0.35rem; }
+#players { margin: 0.35rem 0; }
+.pl { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.16rem 0.3rem; }
+.pl.turn { background: linear-gradient(to right, rgba(230,226,216,0), rgba(230,226,216,0.16) 15%, rgba(230,226,216,0.16) 85%, rgba(230,226,216,0)); }
+.pl.turn .nm { color: #fff; }
+.pl.you .nm { color: #cfe6bf; }
+.pl.folded, .pl.out, .pl.coming { color: #79746b; }
+.pl .nm { flex: 1; min-width: 0; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl .ch { font-size: 1.05rem; min-width: 4.2rem; text-align: right; }
+.pl .bt { font-size: 0.95rem; color: #fff; min-width: 3.4rem; text-align: right; }
+.pl .st { font-size: 0.88rem; color: #bdb7ab; min-width: 5.4rem; text-align: right; white-space: nowrap; }
+.pl.folded .st { color: #79746b; }
+.dealer { display: inline-block; border: 0.1rem solid #e9e6df; color: #e9e6df; border-radius: 0.7rem; font-size: 0.7rem; padding: 0 0.3rem; margin-left: 0.35rem; text-shadow: none; }
+.rv { display: inline-block; font-size: 0.7rem; letter-spacing: 0.08rem; text-transform: uppercase; color: #e3a38f; border: 0.1rem solid #e3a38f;
+  border-radius: 0.25rem; padding: 0 0.25rem; margin-left: 0.35rem; text-shadow: none; }
+#best { font-size: 0.8rem; margin-top: 0.15rem; }
+#best:empty { display: none; }
+.minis { display: inline-flex; gap: 0.15rem; margin-left: 0.4rem; vertical-align: middle; }
+.minis img, .minis .face { width: 1.9rem; height: 2.66rem; border-radius: 0.15rem; display: block; }
+.minis .face { font-size: 1rem; line-height: 2.66rem; background: #efe6cf; text-align: center; text-shadow: none; font-family: Georgia, serif; }
+#potRow { font-size: 1.05rem; margin: 0.25rem 0 0.2rem; }
+#pot { color: #fff; font-size: 1.2rem; }
+#result { color: #fff; font-size: 1.02rem; margin-top: 0.2rem; }
+#result:empty { display: none; }
+#log { font-size: 0.9rem; color: #b5afa3; margin-top: 0.35rem; padding-top: 0.3rem; }
+#log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#foot { font-size: 0.92rem; margin-top: 0.4rem; }
+#tour { margin-top: 0.4rem; padding-top: 0.35rem; font-size: 0.92rem; }
+#tour .tt { color: #fff; font-size: 1.05rem; letter-spacing: 0.15rem; text-transform: uppercase; }
+#tYou { color: #cfe6bf; margin: 0.15rem 0; }
+#tYou.done { color: #fff; font-size: 1.15rem; }
+#tStand { font-size: 0.88rem; margin: 0.2rem 0; }
+#tStand .sr { display: flex; gap: 0.3rem; align-items: baseline; }
+#tStand .me { color: #cfe6bf; }
+#tStand .n { color: #a8a39a; text-align: right; width: 1.6rem; }
+#tStand .nm2 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tStand .c { text-align: right; width: 4.4rem; }
+#tStand .tb { color: #79746b; font-size: 0.78rem; width: 1.6rem; }
+#tPrizes { font-size: 0.84rem; }
+#tNews { font-size: 0.86rem; color: #b5afa3; margin-top: 0.2rem; }
+#tNews div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#netRow { font-size: 0.92rem; }
+#rec { font-size: 0.8rem; margin-top: 0.15rem; }
+#rec:empty { display: none; }
+#net.up { color: #cfe6bf; } #net.down { color: #e3a38f; }
+#handRow { font-size: 1.02rem; margin: 0 0 0.3rem; padding: 0 0.3rem; }
+#hand { color: #fff; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <div id="head" class="row between"><div class="title" data-tr="Hold'em">Hold'em</div><div id="stakes" class="muted"></div></div>
+  <div class="line"></div>
+  <div id="how">Your two cards and the five on the table make the best five-card hand. Fold, Check / Call or Raise on your turn (1, 2, 3 or the bar). The best hand at the end - or the last player left - takes the pot.</div>
+  <div id="hint"></div>
+  <div id="look" class="hidden"></div>
+  <div id="handRow" class="row between"><span class="muted" data-tr="Your hand">Your hand</span><span id="hand"></span></div>
+  <div id="players"></div>
+  <div id="potRow" class="row between"><span class="muted" id="street"></span><span><span data-tr="Pot">Pot</span> <span id="pot">0</span></span></div>
+  <div id="result"></div>
+  <div id="tour" class="hidden">
+    <div class="line" style="margin-bottom:0.3rem"></div>
+    <div class="row between"><span id="tName" class="tt"></span><span id="tLeft" class="muted"></span></div>
+    <div id="tLevel" class="muted"></div>
+    <div id="tYou"></div>
+    <div id="tStand"></div>
+    <div id="tPrizes" class="muted"></div>
+    <div id="tNews"></div>
+  </div>
+  <div class="line" style="margin-top:0.35rem"></div>
+  <div id="log"></div>
+  <div id="foot" class="row between muted"><span><span data-tr="Your gold:">Your gold:</span> <span id="gold">0</span></span><span id="chipsBox"><span data-tr="At the table:">At the table:</span> <span id="chips">0</span></span></div>
+  <div id="netRow" class="row between muted"><span data-tr="Tonight">Tonight</span><span id="net"></span></div>
+  <div id="rec" class="muted"></div>
+  <div id="best" class="muted"></div>
+</div>
+
+<div id="strip">
+  <div class="line"></div>
+  <div id="band">
+    <div id="turnRow" class="hidden" data-tr="Your turn">Your turn</div>
+    <div id="winRow" class="hidden"></div>
+    <div id="cardsRow">
+      <div class="group" id="mineBox"><div class="cap" id="mineCap">Your cards</div><div class="cards" id="mine"></div></div>
+      <div class="group" id="boardBox"><div class="cap" id="streetCap">The board</div><div class="cards" id="board"></div></div>
+      <div id="potBox"><div class="cap" id="potCap">Pot</div><div id="potBig">0</div><div id="toCall"></div></div>
+    </div>
+    <div id="handText"></div>
+    <div id="shownRow" class="hidden"></div>
+    <div id="stripHint"></div>
+    <div id="prompts"></div>
+  </div>
+  <div class="line"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  // ---- 1.0.1: translations (the DLL sends the language file's lines: [[english, translated], ...]; nothing = English).
+  // The same rules as the DLL's lang.h: exact lines, and lines with {} holes (the pieces in the holes translated too).
+  var LANG = false, LEX = {}, LPM = {}, LPAT = [], MEMO = {};
+  function splitHoles(s) {
+    var parts = [''];
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] === '{' && s[i + 1] !== '{') { var c = s.indexOf('}', i); if (c < 0) { parts[parts.length - 1] += s.slice(i); break; } parts.push(''); i = c; continue; }
+      parts[parts.length - 1] += s[i];
+    }
+    return parts;
+  }
+  function lmatch(s, p) {
+    var P = p.parts, last = P[P.length - 1];
+    if (s.length < p.lit || s.indexOf(P[0]) !== 0 || s.length < last.length || s.slice(s.length - last.length) !== last) return null;
+    var caps = [], pos = P[0].length, end = s.length - last.length;
+    for (var k = 1; k + 1 < P.length; k++) {
+      if (pos + 1 > end) return null;
+      var at = P[k] === '' ? pos + 1 : s.indexOf(P[k], pos + 1);
+      if (at < 0 || at + P[k].length > end) return null;
+      caps.push(s.slice(pos, at)); pos = at + P[k].length;
+    }
+    if (pos + 1 > end) return null;
+    caps.push(s.slice(pos, end));
+    return caps;
+  }
+  function lfill(to, caps) {
+    var next = 0;
+    return to.replace(/\{(\d{0,2})\}/g, function (m, d) { var k = d ? parseInt(d, 10) - 1 : next++; return k < caps.length ? caps[k] : ''; });
+  }
+  function trIn(s, depth) {
+    if (!s || depth > 3) return s;
+    if (Object.prototype.hasOwnProperty.call(LEX, s)) return LEX[s];
+    for (var i = 0; i < LPAT.length; i++) {
+      var c = lmatch(s, LPAT[i]);
+      if (c) return lfill(LPAT[i].to, c.map(function (x) { return trIn(x, depth + 1); }));
+    }
+    var f = s.charAt(0);
+    if (f >= 'A' && f <= 'Z' && depth < 3) {
+      var low = f.toLowerCase() + s.slice(1), r = trIn(low, depth + 1);
+      if (r !== low) return r.charAt(0).toUpperCase() + r.slice(1);
+    }
+    return s;
+  }
+  function tr(s) {
+    if (!LANG || s === undefined || s === null || s === '') return s;
+    s = String(s);
+    if (Object.prototype.hasOwnProperty.call(MEMO, s)) return MEMO[s];
+    var r = trIn(s, 0);
+    MEMO[s] = r;
+    return r;
+  }
+  function tf(pat) {   // an English pattern with {} holes, filled (the pieces as given)
+    var a = [].slice.call(arguments, 1).map(String);
+    return lfill(LANG && Object.prototype.hasOwnProperty.call(LPM, pat) ? LPM[pat] : pat, a);
+  }
+  function trStatic() {
+    var els = document.querySelectorAll('[data-tr]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = tr(els[i].getAttribute('data-tr'));
+  }
+  function setLang(pairs) {
+    LEX = {}; LPM = {}; LPAT = []; MEMO = {};
+    (pairs || []).forEach(function (p) {
+      if (!p || p.length < 2 || !p[1] || p[0] === p[1]) return;
+      var parts = splitHoles(p[0]);
+      if (parts.length === 1) { LEX[p[0]] = p[1]; return; }
+      LPM[p[0]] = p[1];
+      if (!/[A-Za-z]/.test(parts.join(''))) return;
+      LPAT.push({ parts: parts, to: p[1], lit: parts.join('').length });
+    });
+    LPAT.sort(function (a, b) { return b.lit - a.lit; });
+    LANG = !!(pairs && pairs.length);
+    trStatic();
+  }
+
+  function fmt(n) { n = Math.round(n || 0); return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var STATE = { folded: 'folded', allin: 'all in', coming: 'coming', out: 'waits', 'in': '' };   // (shown through tr())
+
+  // ---- cards: the deck's own pictures (cards/<suit>_<rank>.png); a plain face if a picture is missing
+  var SUIT = { swords: ['S', '#222'], shields: ['H', '#1f4fa8'], dragons: ['D', '#b3261b'], septims: ['C', '#1f7a3a'] };
+  var RANK = { ace: 'A', jack: 'J', queen: 'Q', king: 'K' };
+  function faceText(file) {
+    var p = String(file).split('_'), s = SUIT[p[0]] || ['?', '#222'];
+    return '<div class="face" style="color:' + s[1] + '">' + esc(RANK[p[1]] || p[1] || '?') + '</div>';
+  }
+  // a themed deck's picture missing: the classic one; that missing too: a plain face
+  window.cdhCardFail = function (img) {
+    if (!img.parentNode) return;
+    var f = img.getAttribute('data-f');
+    if (img.getAttribute('data-t')) { img.removeAttribute('data-t'); img.src = 'cards/' + f + '.png'; return; }
+    img.parentNode.innerHTML = faceText(f);
+  };
+  var deck = '';
+  function src(file) { return 'cards/' + (deck && deck !== 'classic' ? deck + '/' : '') + file + '.png'; }
+  function img(file) {
+    return '<img src="' + esc(src(file)) + '" data-f="' + esc(file) + '"' + (deck && deck !== 'classic' ? ' data-t="1"' : '') + ' onerror="cdhCardFail(this)">';
+  }
+  function card(file, cls) { return '<div class="card ' + (cls || '') + '">' + img(file) + '</div>'; }
+  var shown = { board: '', mine: '', others: '' };
+  function cards(el, files, used, slots, key) {
+    var sig = deck + ':' + files.join(',') + '|' + (used || []).join('');
+    if (shown[key] === sig) return;
+    var before = shown[key] ? shown[key].split(':').slice(1).join(':').split('|')[0].split(',').filter(Boolean).length : 0;
+    shown[key] = sig;
+    var html = '';
+    for (var i = 0; i < Math.max(slots, files.length); i++) {
+      if (i >= files.length) { html += '<div class="card slot"></div>'; continue; }
+      var cls = i >= before ? 'new' : '';
+      if (used) cls += used[i] ? ' used' : ' dim';
+      html += card(files[i], cls);
+    }
+    el.innerHTML = html;
+  }
+
+  // ---- keys: what the DLL names them (your keyboard or your gamepad)
+  var ARROW = { Left: '←', Right: '→', Up: '↑', Down: '↓' };
+  var DPAD = { DLeft: '◄', DRight: '►', DUp: '▲', DDown: '▼' };
+  function keyCap(t) {
+    if (DPAD[t]) return '<span class="dp">' + DPAD[t] + '</span>';
+    if (t === 'A' || t === 'B' || t === 'X' || t === 'Y') return '<span class="b ' + t + '">' + t + '</span>';
+    if (/^(LB|RB|LT|RT|LS|RS|Start|Back)$/.test(t)) return '<span class="sh">' + t + '</span>';
+    if (ARROW[t]) return '<span class="k">' + ARROW[t] + '</span>';
+    return '<span class="k">' + esc(tr(t)) + '</span>';   // (1.0.1: key names too: 'Wheel', 'Space'...)
+  }
+  // (texts for the language file: tr('folded') tr('all in') tr('coming') tr('waits') tr('You') tr('Wheel') tr('Before the flop'))
+  function prompts(list, hot) {
+    $('prompts').innerHTML = (list || []).map(function (p) {
+      var keys = String(p.k).split('|').map(keyCap).join('');
+      var isHot = hot && /again|Leave the table/.test(p.t);
+      return '<div class="pr' + (isHot ? ' hot' : '') + '"><span class="keys">' + keys + '</span><span class="t">' + esc(tr(p.t)) + '</span></div>';
+    }).join('');
+  }
+
+  function ord(n) {   // (1.0.1: a language file can give "ordinal {}", e.g. ordinal {} ==> {}.)
+    if (LANG && Object.prototype.hasOwnProperty.call(LPM, 'ordinal {}')) return tf('ordinal {}', n);
+    var t = n % 100, u = n % 10; return n + ((t >= 11 && t <= 13) ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th');
+  }
+  function tourney(t) {
+    $('tour').className = t ? '' : 'hidden';
+    if (!t) return;
+    $('tName').textContent = tr(t.name);
+    $('tLeft').textContent = t.stage === 'gathering' ? (t.startsIn > 0 ? tf('{} players - starts in {} s', t.total, t.startsIn) : tf('{} players', t.total)) : tf('{} of {} left', t.left, t.total);   // 0.1.43: the countdown
+    $('tLevel').textContent = t.stage === 'done' ? '' : t.stage !== 'playing' ? tf('Level {} · blinds {}/{} · entry {} gold', t.level, fmt(t.sb), fmt(t.bb), fmt(t.buyIn)) :
+      t.nextIn === 1 ? tf('Level {} · blinds {}/{} · up in 1 hand', t.level, fmt(t.sb), fmt(t.bb)) : tf('Level {} · blinds {}/{} · up in {} hands', t.level, fmt(t.sb), fmt(t.bb), t.nextIn);
+    var st = t.standings || [], you = -1;
+    for (var i = 0; i < st.length; i++) if (st[i].you) you = i;
+    var y = $('tYou');
+    if (t.stage === 'done') {
+      y.className = 'done';
+      y.textContent = !t.place ? tf('Winner: {}', t.winner) : t.prize ? tf('You finish {}: {} gold!  Winner: {}', ord(t.place), fmt(t.prize), t.winner) : tf('You finish {}.  Winner: {}', ord(t.place), t.winner);
+    } else {
+      y.className = '';
+      y.textContent = you >= 0 ? tf('You: {} of {} in chips', ord(you + 1), st.length) : tr(t.hint || '');
+    }
+    var html = '', n = 0;
+    if (t.stage === 'playing') for (var i = 0; i < st.length; i++) {
+      if (n >= 6 && i !== you) continue;
+      n++;
+      html += '<div class="sr"><span class="n' + (st[i].you ? ' me' : '') + '">' + (i + 1) + '.</span><span class="nm2' + (st[i].you ? ' me' : '') + '">' + esc(st[i].you ? tr('You') : st[i].name) +
+        '</span><span class="c">' + fmt(st[i].chips) + '</span><span class="tb">T' + st[i].table + '</span></div>';
+    }
+    $('tStand').innerHTML = html;
+    $('tPrizes').textContent = tf('Prizes: {}', (t.prizes || []).map(fmt).join(' · '));
+    $('tNews').innerHTML = (t.news || []).slice(-3).map(function (l) { return '<div>' + esc(tr(l)) + '</div>'; }).join('');
+  }
+
+  function strip(s) {
+    var seated = s.mode === 'play' || s.mode === 'join' || s.mode === 'broke';
+    var board = s.board || [], mine = s.mine || [], pr = s.prompts || [], sd = s.showdown, others = s.shown || [];
+    var on = stripOn && s && ((seated && (s.hand || pr.length || sd || others.length)) || (s.mode === 'watch' && (s.hand || sd || others.length)));
+    $('strip').className = on ? 'on' : '';
+    if (!on) { shown.board = shown.mine = ''; return; }
+    var used = s.used || [], cardsOn, hand;
+    if (sd) {   // the showdown moment: the winner's cards, the board with the cards of the winning hand standing out
+      var sdCards = sd.cards || [];
+      used = sd.used || [];
+      cardsOn = sdCards.length > 0;
+      $('mineCap').textContent = sd.you ? tr('Your cards') : tr(sd.name);
+      cards($('mine'), sdCards, cardsOn && used.length ? used.slice(0, 2).map(Boolean) : null, 0, 'mine');
+      var many = / and /.test(sd.name), sdName = tr(sd.name);
+      $('winRow').textContent = sd.you ? (cardsOn ? tf('You win {}', fmt(sd.amount)) : tf('You win {} - the others folded', fmt(sd.amount))) :
+        many ? (cardsOn ? tf('{} win {}', sdName, fmt(sd.amount)) : tf('{} win {} - the others folded', sdName, fmt(sd.amount))) :
+        (cardsOn ? tf('{} wins {}', sdName, fmt(sd.amount)) : tf('{} wins {} - the others folded', sdName, fmt(sd.amount)));
+      $('winRow').className = sd.you ? 'you' : '';
+      $('potCap').textContent = tr('Won');
+      $('potBig').textContent = fmt(sd.amount);
+      hand = sd.hand || '';
+    } else {
+      cardsOn = mine.length > 0;
+      $('mineCap').textContent = tr('Your cards');
+      cards($('mine'), mine, cardsOn && used.length ? used.slice(0, 2).map(Boolean) : null, 0, 'mine');
+      $('winRow').className = 'hidden';
+      $('potCap').textContent = tr('Pot');
+      $('potBig').textContent = fmt(s.pot);
+      hand = s.yourHand || '';
+    }
+    var showBoard = s.hand || (sd && board.length) || others.length;   // (0.7.8: the all-in runout too)
+    $('mineBox').className = cardsOn ? 'group' : 'hidden';
+    $('boardBox').className = showBoard ? 'group' : 'hidden';
+    $('potBox').className = s.hand || sd ? '' : 'hidden';
+    cards($('board'), board, cardsOn && used.length > 2 ? used.slice(2).map(Boolean) : null, s.hand || (others.length && !sd) ? 5 : 0, 'board');
+    $('streetCap').textContent = sd ? tr('The board') : s.street && s.street !== 'Before the flop' ? tf('The board · {}', tr(s.street).toLowerCase()) : tr('The board');
+    $('toCall').textContent = '';
+    $('handText').textContent = tr(hand);
+    $('shownRow').className = others.length ? '' : 'hidden';   // 0.7.8: the others' hands, face up
+    var oh = others.map(function (o) {
+      return '<div class="sh2' + (o.won ? ' won' : '') + '"><div class="nm2">' + esc(tr(o.n)) + '</div><div class="two">' +
+        (o.cards || []).map(function (f) { return img(f); }).join('') + '</div><div class="hd">' + esc(tr(o.hand || '')) + '</div></div>';
+    }).join('');
+    if (shown.others !== deck + oh) { shown.others = deck + oh; $('shownRow').innerHTML = oh; }   // (only when it changes: no picture reloads)
+    $('turnRow').className = s.turn && !sd ? '' : 'hidden';
+    $('stripHint').textContent = s.turn || pr.length || sd ? '' : tr(s.hint || '');
+    prompts(pr, s.hot);
+  }
+
+  var stripOn = true, lastState = null;
+  function state(s) {
+    lastState = s;
+    deck = (s && s.deck) || '';
+    var on = s && ((s.mode && s.mode !== 'none') || s.tourney);
+    tourney(s && s.tourney);
+    $('panel').className = on ? 'on' : '';
+    if (!s || !on) { $('strip').className = ''; return; }
+    strip(s);
+    var st = s.stakes || null;
+    $('stakes').textContent = st ? tr(st.name) + ' · ' + st.sb + '/' + st.bb + (s.tableStakes ? ' ' + tf('(table: {})', tr(s.tableStakes)) : '') : '';
+    $('hint').textContent = tr(s.hint || '');
+    $('hint').className = s.turn || s.raiseTo !== undefined ? 'turn' : '';
+    $('look').className = s.look ? '' : 'hidden';
+    $('look').textContent = s.look ? '▶ ' + tr(s.look) + '  (' + tr('Activate') + ')' : '';
+    var html = '';
+    (s.players || []).forEach(function (p) {
+      var what = tr(p.act || STATE[p.state] || '');
+      html += '<div class="pl ' + esc(p.state) + (p.you ? ' you' : '') + (p.turn ? ' turn' : '') + '">' +
+        '<span class="nm">' + esc(p.you ? tr('You') : p.name) + (p.dealer ? '<span class="dealer">D</span>' : '') + (p.rival ? '<span class="rv">' + esc(tr('rival')) + '</span>' : '') +
+        (p.cards ? '<span class="minis">' + p.cards.map(function (f) { return '<span>' + img(f) + '</span>'; }).join('') + '</span>' : '') + '</span>' +
+        '<span class="st">' + esc(what) + '</span>' +
+        '<span class="bt">' + (p.bet > 0 ? fmt(p.bet) : '') + '</span>' +
+        '<span class="ch">' + fmt(p.chips) + '</span></div>';
+    });
+    $('players').innerHTML = html;
+    $('potRow').className = s.hand ? 'row between' : 'row between hidden';
+    $('street').textContent = tr(s.street || '');
+    $('pot').textContent = fmt(s.pot);
+    $('result').textContent = (s.result || '').replace(/([.!]) /g, '$1\u0001').split('\u0001').map(tr).join(' ');   // (one sentence at a time)
+    var log = s.log || [];
+    $('log').innerHTML = log.slice(s.tourney ? -3 : -5).map(function (l) { return '<div>' + esc(tr(l)) + '</div>'; }).join('');
+    $('log').className = log.length ? '' : 'hidden';
+    $('gold').textContent = fmt(s.gold);
+    $('chipsBox').className = s.chips !== undefined ? '' : 'hidden';
+    $('chips').textContent = fmt(s.chips);
+    $('handRow').className = s.yourHand ? 'row between' : 'row between hidden';
+    $('hand').textContent = s.yourHand ? tr(s.yourHand.charAt(0).toUpperCase() + s.yourHand.slice(1)) : '';
+    var net = s.net || 0;
+    $('netRow').className = net !== 0 ? 'row between muted' : 'row between muted hidden';
+    $('net').textContent = tf('{} gold', (net > 0 ? '+' : net < 0 ? '−' : '') + fmt(Math.abs(net)));
+    $('net').className = net > 0 ? 'up' : net < 0 ? 'down' : '';
+    var r = s.record, rec = '';
+    if (r && r.hands > 0) {
+      rec = r.biggest ? tf('Your record: {} hands, {} won, biggest pot {}', fmt(r.hands), fmt(r.won), fmt(r.biggest)) : tf('Your record: {} hands, {} won', fmt(r.hands), fmt(r.won));
+      if (r.tourneys) rec += ' · ' + (r.titles ? (r.titles === 1 ? tf('tournaments {} (1 win)', r.tourneys) : tf('tournaments {} ({} wins)', r.tourneys, r.titles)) :
+        r.best ? tf('tournaments {} (best {})', r.tourneys, ord(r.best)) : tf('tournaments {}', r.tourneys));
+    }
+    $('rec').textContent = rec;
+    $('best').textContent = s.best ? tf('Best at the tables: {}', s.best) : '';
+  }
+
+  // the ini's place and size for the panel and the strip
+  function config(c) {
+    var p = $('panel');
+    if (c.left) { p.style.left = '1.6rem'; p.style.right = 'auto'; } else { p.style.right = '1.6rem'; p.style.left = 'auto'; }
+    p.style.top = (c.top || 12) + 'vh';
+    var k = c.scale || 1;
+    document.documentElement.style.fontSize = 'calc(100vh / 74 * ' + k + ')';
+    if (c.stripBottom !== undefined) $('strip').style.bottom = c.stripBottom + 'vh';
+    if (c.strip !== undefined) stripOn = !!c.strip;
+  }
+
+  window.cdh = { state: state, config: config };
+  window.cdhLang = function (pairs) { setLang(pairs); if (lastState) state(lastState); };   // (1.0.1)
+})();
+</script>
+</body>
+</html>

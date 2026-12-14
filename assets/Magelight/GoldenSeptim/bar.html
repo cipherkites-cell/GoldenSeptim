@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>The Golden Septim - action bar</title>
+<style>
+/* 0.1.34 (his wish: "a universal UI for the card games"): one action bar at the bottom for Hold'em, Blackjack and Dice
+   Poker. Played three ways:
+   - the mouse: on your turn the DLL gives the page the cursor - click a button, a card (look) or a die (pick)
+   - arrows + E: Left / Right choose, E (Activate) or Enter presses, Up / Down move the raise amount (held = fast;
+     at the top the button reads "All in"). Without the cursor the DLL sends the keys here (gsBarKey)
+   - the old keys (1-4, Enter, R, L...): the DLL handles them as before; with the cursor the page maps them to the button
+     that shows that key
+   K switches between the mouse and the keys (Escape is the game's pause menu). Leave asks once more.
+   DLL -> page: gsBar({...}), gsBarKey("left"|"right"|"up"|"down"|"use"), gsBarMode("mouse"|"keys"), gsBarHide()
+   page -> DLL (gsBarMsg): "press:<id>", "press:raise:<amount>", "amt:<amount>", "keys", "mouse" */
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; width: 100%; height: 100%; }
+html { font-size: calc(100vh / 74); }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #efe4cc; user-select: none; }
+#bar { display: none; position: absolute; left: 50%; bottom: 1.6vh; transform: translateX(-50%); max-width: 94vw;
+  padding: 0.6rem 1.4rem 0.8rem; box-sizing: border-box; text-align: center; white-space: nowrap;
+  /* 0.1.36 (his wish): no panel behind the buttons - only the pictures and their words over the game */
+  background: none; border: 0; box-shadow: none; text-shadow: 0 0 0.25rem #000, 0 0 0.5rem #000, 0 0.1rem 0.2rem #000; }
+#bar.wait { opacity: 0.9; }
+#bar.wait .btn.art img { filter: grayscale(0.6) brightness(0.7); }
+#top { display: flex; justify-content: center; align-items: baseline; gap: 1.2rem; margin-bottom: 0.45rem; }
+#game { font-size: 1.05rem; letter-spacing: 0.12rem; color: #e0a24a; text-transform: uppercase; }
+#hint { font-size: 1.25rem; color: #efe4cc; white-space: normal; max-width: 70rem; }
+#bar.wait #hint { color: #b9a88a; }
+#mode { font-size: 0.95rem; color: #b9a88a; cursor: pointer; margin-left: 1.2rem; }   /* 0.1.38: on the hint line (it sat over the title) */
+#mode:empty { display: none; }
+#rulesLink { font-size: 0.95rem; color: #d9b77a; cursor: pointer; margin-left: 1.2rem; text-decoration: underline; }   /* 0.1.39: the game's rules (only when clicked) */
+#rulesLink:hover { color: #f6d08a; }
+#rulesLink.hide { display: none; }
+#rulesLink { display: none !important; }   /* 0.1.41 (his test): no Rules link any more - the side panels have a short help */
+.btn.art.quiet { border: 0; background: none; }   /* 0.1.39: Rules / Leave as pictures too (no box) */
+#mode:hover { color: #efe4cc; }
+#row { display: flex; justify-content: center; align-items: center; gap: 0.7rem; }
+#items { display: flex; gap: 0.5rem; margin-right: 0.8rem; }
+#items:empty { display: none; }
+.it { position: relative; cursor: pointer; border-radius: 0.35rem; transition: transform 0.1s; }
+.it.off { cursor: default; opacity: 0.45; }
+.it img { display: block; }
+.card img { height: 4.8rem; border-radius: 0.35rem; box-shadow: 0 0.1rem 0.4rem rgba(0,0,0,0.7); }
+.die { width: 3.6rem; height: 3.6rem; background: center / 100% 100% no-repeat; }
+.die.sel { transform: translateY(-0.6rem); box-shadow: 0 0 0 0.22rem #e0a24a; border-radius: 0.6rem; }
+.it.focus { outline: 0.22rem solid #f6d08a; outline-offset: 0.18rem; }
+.btn { position: relative; padding: 0.55rem 1.2rem 0.6rem; font-family: inherit; font-size: 1.3rem; color: #1c140c; background: #e0a24a;
+  border: 0; border-radius: 0.3rem; cursor: pointer; min-width: 6rem; }
+.btn small { display: block; font-size: 0.85rem; color: #5a4020; margin-top: 0.05rem; }
+.btn:hover { background: #f0b65e; }
+/* 0.1.35c: art buttons - the round picture, the word under it */
+.btn.art { background: none !important; padding: 0 0.2rem; min-width: 6.4rem; color: #f3e3c3; font-size: 1.15rem; text-shadow: 0 0.1rem 0.3rem #000; }
+.btn.art img { display: block; width: 6rem; height: 6rem; margin: 0 auto 0.2rem; border-radius: 50%; box-shadow: 0 0.2rem 0.6rem rgba(0,0,0,0.8); transition: transform 0.1s; }
+.btn.art:hover img, .btn.art.focus img { transform: scale(1.08); box-shadow: 0 0 0.9rem 0.25rem rgba(246,216,140,0.65), 0 0.2rem 0.6rem rgba(0,0,0,0.8); }
+.btn.art.focus { outline: none; }
+.btn.art.off img { filter: grayscale(0.85) brightness(0.6); }
+.btn.art.off { opacity: 0.75; }
+.btn.art small { color: #c9b48a; }
+.btn.art.ask { color: #ff9a80; }
+.btn.off { background: #6b5a40; color: #2c2216; cursor: default; opacity: 0.55; }
+.btn.focus { outline: 0.22rem solid #f6d08a; outline-offset: 0.18rem; background: #f3c06a; }
+.btn.quiet { background: #3a2c1e; color: #efe4cc; border: 0.1rem solid #8a6a3a; }
+.btn.quiet small { color: #b9a88a; }
+.btn.quiet.focus { background: #5a4430; }
+.btn.ask, .btn.quiet.ask { background: #d4614a; color: #fff3e6; border-color: #d4614a; }
+.btn.ask small, .btn.quiet.ask small { color: #ffe0d0; }
+.raise { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; }
+.rctl { display: flex; align-items: center; gap: 0.3rem; }
+.rhint { font-size: 0.8rem; color: #c9b48a; }
+.step { width: 1.7rem; height: 1.7rem; padding: 0; font-family: inherit; font-size: 1.4rem; line-height: 1.4rem; color: #f3e3c3; background: rgba(40, 26, 14, 0.85);
+  border: 0.12rem solid #b8893e; border-radius: 50%; cursor: pointer; }
+.step:hover { background: #6a4a24; }
+.raise input[type=range] { -webkit-appearance: none; appearance: none; width: 11rem; height: 0.45rem; background: rgba(30, 20, 10, 0.85);
+  border: 0.1rem solid #b8893e; border-radius: 0.3rem; cursor: pointer; }
+.raise input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.1rem; height: 1.1rem; border-radius: 50%;
+  background: radial-gradient(#ffe7a8, #c98f2e); border: 0.1rem solid #5a3a12; box-shadow: 0 0 0.3rem #000; }
+.raise.off { opacity: 0.4; pointer-events: none; }
+.btn.allin { background: #d4614a; color: #fff3e6; }
+.btn.allin small { color: #ffe0d0; }
+#tipRow { margin-top: 0.45rem; font-size: 0.95rem; color: #b9a88a; }
+/* 0.1.38 (his note: the bar over the Hold'em cards): at Hold'em the strip above shows the cards, the turn and the hint - the bar keeps only its buttons */
+body.holdem #top { display: none !important; }   /* 0.1.39: your two cards stay (a click looks at them) - the strip is above the bar now */
+/* 0.1.34b: BarStyle=1 - the buttons are real ones on the table: here only their words, click areas over them, the raise
+   amount over the slate; the strip at the bottom keeps the hint and your cards / dice */
+body.table #btns { display: none !important; }
+body.table #bar { padding: 0.4rem 1.2rem 0.5rem; }
+body.table #top { padding-right: 5rem; }
+body.table #bar.nostrip { display: none !important; }
+#spots { position: absolute; inset: 0; pointer-events: none; }
+#aim { display: none; position: absolute; left: 50%; top: 50%; width: 0.7rem; height: 0.7rem; margin: -0.35rem 0 0 -0.35rem; border-radius: 50%;
+  border: 0.12rem solid rgba(243, 227, 195, 0.75); box-shadow: 0 0 0.3rem #000; pointer-events: none; }
+#aim.on { border-color: #ffd98a; background: rgba(255, 217, 138, 0.5); }
+body.table #aim { display: block; }
+.spot { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer; }
+.spot:hover { box-shadow: 0 0 0.6rem 0.2rem rgba(246, 208, 138, 0.55); }
+.spot.focus { box-shadow: 0 0 0.9rem 0.3rem rgba(246, 208, 138, 0.85); }
+.spot.off { cursor: default; box-shadow: none; }
+.word { position: absolute; transform: translate(-50%, 0); pointer-events: none; white-space: nowrap; font-size: 1.15rem; color: #f3e3c3;
+  text-shadow: 0 0 0.3rem #000, 0 0 0.3rem #000, 0 0 0.6rem #000; text-align: center; }
+.word small { display: block; font-size: 0.85rem; color: #c9b48a; }
+.word.focus { color: #ffd98a; }
+.word.off { color: #8a7a60; }
+.word.ask { color: #ff9a80; }
+.word.allin { color: #ff9a80; }
+#slate { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; text-align: center; font-size: 1.5rem; color: #f2efe6;
+  text-shadow: 0 0 0.25rem #000; white-space: nowrap; }
+#slate .st { display: inline-block; width: 1.6rem; height: 1.6rem; line-height: 1.5rem; margin: 0 0.4rem; font-size: 1.2rem; color: #1c140c;
+  background: #c9a44a; border-radius: 0.25rem; cursor: pointer; vertical-align: middle; }
+#slate small { display: block; font-size: 0.8rem; color: #c9b48a; }
+#rs { display: none; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 0.4rem; font-size: 1.1rem; }
+#rs .st { display: inline-block; width: 1.6rem; height: 1.6rem; line-height: 1.5rem; font-size: 1.2rem; color: #1c140c; background: #c9a44a;
+  border-radius: 0.25rem; cursor: pointer; text-align: center; }
+#rs .lo { color: #b9a88a; font-size: 0.95rem; }
+#rs .track { position: relative; width: 16rem; height: 0.5rem; background: #3a2c1e; border: 0.1rem solid #8a6a3a; border-radius: 0.3rem; cursor: pointer; }
+#rs .fill { position: absolute; left: 0; top: 0; bottom: 0; background: #e0a24a; border-radius: 0.3rem; }
+#rs .knob { position: absolute; top: 50%; width: 1rem; height: 1rem; margin: -0.5rem 0 0 -0.5rem; border-radius: 50%; background: #f6d08a; box-shadow: 0 0 0.3rem #000; }
+#rs .rv { min-width: 8rem; font-size: 1.3rem; color: #f3e3c3; }
+#rs .rv.all { color: #ff9a80; }
+#rs small { font-size: 0.85rem; color: #b9a88a; }
+</style>
+</head>
+<body data-fx="fade candle">
+<div id="spots"></div>
+<div id="aim"></div>
+<div id="bar">
+  <div id="top"><span id="game"></span><span id="hint"></span></div>
+  <div id="row"><div id="items"></div><div id="btns" style="display:flex;gap:0.9rem;align-items:flex-start"></div></div>
+  <div id="rs"></div>
+  <div id="tipRow"><span id="tip"></span><span id="rulesLink">Rules</span><span id="mode" title="K"></span></div>
+</div>
+<script>
+// 0.1.36c: the keys as he set them on the House Signals board (the DLL sends them: gsKeys)
+let KEYS = {};
+window.gsKeys = function (k) { KEYS = typeof k === "string" ? JSON.parse(k) : (k || {}); };
+const vkOf = (id, d) => (KEYS[id] && KEYS[id].vk) || d;
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function send(m) { if (window.gsBarMsg) window.gsBarMsg(m); }
+
+let S = null;            // the last state from the DLL
+let focusId = null;      // what Left / Right / E work on
+let amt = 0;             // the raise amount (the slider)
+let askId = null, askUntil = 0;   // a button that asks once more (Leave)
+let askText = "";                 // 0.1.39b: the DLL's own question on a button (a movement key at the table: "Leave?")
+let mouse = false;       // the cursor is ours now (the DLL says so)
+let style = "bar";       // 0.1.34b: "table" = the buttons on the table (gsBarSpots says where they are on the screen)
+let spots = null, sentFocus = null;
+let lastBtns = "";        // 0.1.39: the buttons as last drawn (with the raise amount left out)
+let dragging = false;     // 0.1.39: the raise slider is held
+document.addEventListener("mousedown", e => { if (e.target.id === "amt") dragging = true; }, true);
+document.addEventListener("mouseup", () => { dragging = false; }, true);
+let chose = false;       // 0.1.42: the player picked a button with the arrows this turn (S.nofocus: nothing is chosen before)
+let gazeId = "";         // 0.1.34c: what you look at (the DLL: the thing nearest the middle of the screen)
+
+// 0.1.35c (his wish: "UI keys with these textures, not real ones"): his round button art for each move
+function artOf(b, allIn) {
+  const t = String(b.t || "").toLowerCase(), id = String(b.id || "");
+  if (b.raise) return allIn ? "allin" : "raise";
+  if (id === "call") return t.startsWith("check") ? "check" : "call";
+  if (id === "throw") return t.startsWith("stand") ? "keep" : "throw";
+  const M = { fold: "fold", deal: "deal", hit: "hit", stand: "stand", double: "double", roll: "roll", next: "next", again: "roll",
+              buyin: "deal", newtourney: "next", start: "next", look: "look", leave: "leave", play: "next", rules: "look" };   // 0.1.39: + Play / Rules
+  return M[id] || "";
+}
+function raiseOf(s) { const b = (s && s.buttons || []).find(b => b.raise); return b ? b.raise : null; }
+function focusables() {
+  if (!S) return [];
+  const f = [];
+  (S.items || []).forEach(it => { if (it.id && it.on !== false && !it.nofocus) f.push(it.id); });   // 0.1.35b: your Hold'em cards are not chosen with the arrows
+  (S.buttons || []).forEach(b => { if (b.on) f.push(b.id); });
+  return f;
+}
+function fixFocus() {
+  if (S && S.nofocus && !chose && !gazeId) { focusId = null; return; }   // 0.1.42 (his test at Hold'em: no button chosen before you pick one)
+  const f = focusables();
+  if (f.includes(focusId)) return;
+  focusId = S && S.focus && f.includes(S.focus) ? S.focus : (S && (S.buttons || []).find(b => b.on && !b.quiet) || {}).id || f[0] || null;
+}
+function raiseLabel(b, r) {
+  if (amt >= r.max) return { t: (r.all || "All in"), v: amt, all: true };
+  return { t: b.t, v: amt, all: false };
+}
+function draw() {
+  if (!S) return;
+  const R = raiseOf(S);
+  $("bar").className = S.turn ? "" : "wait";
+  document.body.classList.toggle("holdem", /hold/i.test(S.game || ""));
+  $("game").textContent = S.game || "";
+  $("hint").textContent = S.hint || "";
+  $("mode").textContent = mouse ? "Keys (K)" : (S.turn ? "Mouse (K)" : "");
+  $("rulesLink").classList.toggle("hide", (S.buttons || []).some(b => b.id === "rules") || S.rules === false);
+  // cards (click: look) and dice (click: pick)
+  let ih = "";
+  (S.items || []).forEach(it => {
+    const fc = it.id && it.id === focusId ? " focus" : "", off = it.on === false ? " off" : "";
+    if (it.kind === "card") ih += `<div class="it card${fc}${off}" data-id="${esc(it.id || "")}" title="${esc(it.tip || "")}"><img src="${esc(it.src)}" data-fb="${esc(it.fb || "")}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}else{this.style.display='none'}"></div>`;
+    else if (it.kind === "die") ih += `<div class="it die${it.sel ? " sel" : ""}${fc}${off}" data-id="${esc(it.id || "")}" style="background-image:url(img/die_${it.v}.png)"></div>`;
+  });
+  $("items").innerHTML = ih;
+  let bh = "";
+  (S.buttons || []).forEach(b => {
+    let t = b.t, cls = "btn", sub = b.k ? b.k : "";
+    if (b.quiet) cls += " quiet";
+    if (!b.on) cls += " off";
+    if (b.id === focusId) cls += " focus";
+    if (askId === b.id && Date.now() < askUntil) { t = b.confirm || askText || "Sure?"; cls += " ask"; sub = askText ? "click / move again" : (b.k ? b.k + " / " : "") + "again"; }
+    if (b.raise && R) {
+      const L = raiseLabel(b, R);
+      t = L.all ? `${L.t} ${L.v}` : `${b.t} ${L.v}`;
+      if (L.all) cls += " allin";
+      const ar = artOf(b, L.all);
+      // 0.1.36: the picture, its word, and under it a slim slider with the amount (the wheel / Up / Down move it)
+      // 0.1.39: the amount is filled in after (\u00a7A) - the buttons are only drawn again when something else changed
+      const tl = L.all ? `${L.t} \u00a7A` : `${b.t} \u00a7A`;
+      bh += `<div class="raise${b.on ? "" : " off"}">` +
+        `<button class="${cls}${ar ? " art" : ""}" data-id="${esc(b.id)}">${ar ? `<img src="img/btn_${ar}.png">` : ""}<span class="rl">${esc(tl)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</button>` +
+        `<div class="rctl"><button class="step" data-step="-1">&lsaquo;</button>` +
+        `<input type="range" min="${R.min}" max="${R.max}" step="${R.step}" value="\u00a7A" id="amt">` +
+        `<button class="step" data-step="1">&rsaquo;</button></div><div class="rhint">wheel / Up / Down</div></div>`;
+    } else {
+      const ar = artOf(b, false);
+      bh += `<button class="${cls}${ar ? " art" : ""}" data-id="${esc(b.id)}">${ar ? `<img src="img/btn_${ar}.png">` : ""}${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
+    }
+  });
+  // 0.1.39 (his test: the raise slider could not be dragged): the page gets a new state 10 times a second - the buttons (and
+  // the slider under your mouse) are made again only when they changed; the amount is put in place
+  if (bh !== lastBtns) { lastBtns = bh; $("btns").innerHTML = bh.split("\u00a7A").join(String(amt)); }
+  else {
+    const rl = document.querySelector("#btns .rl"); if (rl) rl.textContent = rl.textContent.replace(/-?\d+$/, String(amt));
+    const sl0 = $("amt"); if (sl0 && !dragging && Number(sl0.value) !== amt) sl0.value = amt;
+  }
+  const kn = (id, d) => (KEYS[id] && KEYS[id].n) || d;   // 0.1.36c: the key names as he set them
+  const lv = kn("leave", "L") + " twice: leave";
+  $("tip").textContent = S.tip || (S.turn ? (mouse ? "Click, or " + kn("left", "Left") + " / " + kn("right", "Right") + " and E.  " + kn("toggle", "K") + ": keys" : style === "table" ? "Look at a button and press E (or click), or the keys shown.   " + lv : kn("left", "Left") + " / " + kn("right", "Right") + " and E, or the keys shown.  " + kn("toggle", "K") + ": mouse.   " + lv) : lv);
+  // 0.1.35 (his wish: the raise amount always in sight, like a slider): with the table buttons, the strip shows it too
+  const rs = $("rs");
+  if (style === "table" && R && S.turn) {
+    const b = (S.buttons || []).find(x => x.raise), span = Math.max(1, R.max - R.min), pc = Math.round(100 * (amt - R.min) / span);
+    const all = amt >= R.max;
+    rs.innerHTML = `<span class="st" data-step="-1">&minus;</span><span class="lo">${R.min}</span><div class="track" id="track"><div class="fill" style="width:${pc}%"></div>` +
+      `<div class="knob" style="left:${pc}%"></div></div><span class="lo">${R.max}</span><span class="st" data-step="1">+</span>` +
+      `<span class="rv${all ? " all" : ""}">${all ? (R.all || "All in") : esc(b ? b.t : "Raise")} ${amt}</span><small>Mouse wheel or Up / Down</small>`;
+    rs.style.display = "flex";
+  } else { rs.innerHTML = ""; rs.style.display = "none"; }
+  const sl = $("amt");
+  if (sl && !sl.dataset.on) { sl.dataset.on = "1"; sl.addEventListener("input", () => setAmt(Number(sl.value), true)); }
+  if (focusId !== sentFocus) { sentFocus = focusId; send("focus:" + (focusId || "")); }
+  if (style === "table") {
+    $("bar").classList.toggle("nostrip", !(S.items && S.items.length) && !S.hint);
+    drawSpots();
+  }
+}
+// 0.1.34b: the words under the table buttons, the click areas, the slate's amount
+function drawSpots() {
+  const box = $("spots");
+  if (style !== "table" || !S || !spots) { box.innerHTML = ""; return; }
+  const R = raiseOf(S);
+  let h = "";
+  (spots.btns || []).forEach(p => {
+    const b = (S.buttons || []).find(x => x.id === p.id);
+    if (!b) return;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const r = Math.max(14, p.r * vw), x = p.x * vw, y = p.y * vh;
+    let t = b.t, cls = "", sub = b.k || "";
+    if (!b.on) cls += " off";
+    if (b.id === focusId) cls += " focus";
+    if (b.raise && R) { t = amt >= R.max ? `${R.all || "All in"} ${amt}` : `${b.t} ${amt}`; if (amt >= R.max) cls += " allin"; }
+    if (askId === b.id && Date.now() < askUntil) { t = b.confirm || "Sure?"; cls += " ask"; sub = "again"; }
+    h += `<div class="spot${cls}" data-id="${esc(b.id)}" style="left:${x}px;top:${y}px;width:${2 * r}px;height:${2 * r}px"></div>`;
+    h += `<div class="word${cls}" style="left:${x}px;top:${y + r * 0.75}px">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>`;
+  });
+  if (spots.board && R) {
+    const x = spots.board.x * window.innerWidth, y = spots.board.y * window.innerHeight;
+    h += `<div id="slate" style="left:${x}px;top:${y}px"><span class="st" data-step="-1">&minus;</span>${amt >= R.max ? "All in " + amt : amt}` +
+      `<span class="st" data-step="1">+</span><small>Up / Down</small></div>`;
+  }
+  box.innerHTML = h;
+}
+function setAmt(v, fromSlider) {
+  const R = raiseOf(S);
+  if (!R) return;
+  const n = Math.max(R.min, Math.min(R.max, Math.round(v)));
+  if (n === amt) return;
+  amt = n;
+  send("amt:" + amt);
+  draw();
+}
+function stepAmt(dir) {
+  const R = raiseOf(S);
+  if (!R || !S.turn) return;
+  const b = (S.buttons || []).find(x => x.raise);
+  if (b && !b.on) return;
+  setAmt(dir > 0 ? (amt + R.step > R.max ? R.max : amt + R.step) : (amt >= R.max && R.max - R.min > R.step ? R.min + Math.floor((R.max - R.min - 1) / R.step) * R.step : amt - R.step), false);
+}
+function press(id) {
+  if (!S || !id) return;
+  const it = (S.items || []).find(x => x.id === id);
+  if (it) { if (it.on !== false) { focusId = id; send("press:" + id); draw(); } return; }
+  const b = (S.buttons || []).find(x => x.id === id);
+  if (!b || !b.on) return;
+  focusId = id;
+  if (b.confirm && !(askId === id && Date.now() < askUntil)) { askId = id; askUntil = Date.now() + 4000; askText = ""; draw(); setTimeout(draw, 4100); return; }
+  askId = null; askText = "";
+  send(b.raise ? "press:raise:" + amt : "press:" + id);
+  draw();
+}
+function move(dir) {
+  const f = focusables();
+  if (!f.length) return;
+  chose = true;
+  let i = f.indexOf(focusId);
+  i = i < 0 ? 0 : (i + dir + f.length) % f.length;
+  focusId = f[i];
+  draw();
+}
+function moveItem(dir) {   // 0.1.35b: through your dice only (the wheel)
+  const f = (S && S.items || []).filter(it => it.id && it.on !== false && !it.nofocus).map(it => it.id);
+  if (!f.length) return;
+  let i = f.indexOf(focusId);
+  i = i < 0 ? (dir > 0 ? 0 : f.length - 1) : (i + dir + f.length) % f.length;
+  focusId = f[i];
+  draw();
+}
+// 0.1.40 (his test at Hold'em: "a click on any button calls, the slider does not move, the keys are wrong"): with the cursor
+// the DLL and this page may both see a key - the second one within 250 ms (from the other side) is the same press, not a new one;
+// a left click with the cursor is the page's alone (the DLL's "click" = E on what you look at is for the no-cursor mode)
+const lastKey = {};
+function key(k, from) {
+  from = from || "page";
+  const t = Date.now(), l = lastKey[k];
+  if (l && l.from !== from && t - l.t < 250) return;
+  lastKey[k] = { t: t, from: from };
+  if (k === "click" && mouse) return;
+  switch (k) {
+  case "left": move(-1); break;
+  case "right": move(1); break;
+  case "up": stepAmt(1); break;
+  case "down": stepAmt(-1); break;
+  case "use": press(gazeId || focusId); break;   // E: what you look at (or the one the arrows chose)
+  case "click":                                   // 0.1.34c: a left click on what you look at
+    if (gazeId) press(gazeId);
+    else if (focusId) press(focusId);   // 0.1.38: else the chosen one - a die or a button (a left click = E)
+    break;
+  case "wheelup": if (raiseOf(S)) stepAmt(1); else moveItem(-1); break;     // 0.1.35b: the mouse wheel
+  case "wheeldown": if (raiseOf(S)) stepAmt(-1); else moveItem(1); break;
+  }
+}
+
+window.gsBar = function (o) {
+  if (typeof o === "string") { try { o = JSON.parse(o); } catch (e) { return; } }
+  const oldR = raiseOf(S), R = raiseOf(o);
+  const newTurn = !S || S.turnNo !== o.turnNo;
+  S = o;
+  if (R) {
+    if (newTurn || !oldR) amt = R.val;   // a new turn starts at the DLL's amount (the minimum raise)
+    amt = Math.max(R.min, Math.min(R.max, amt));
+  }
+  if (newTurn) { focusId = null; askId = null; chose = false; }
+  fixFocus();
+  $("bar").style.display = "block";
+  draw();
+};
+window.gsBarKey = function (k) { if (S) key(k, "dll"); };
+// 0.1.39b (his wish: a movement key at the table asks before you leave): the Leave button turns to "Leave?" for 4 s - a click
+// on it (or a second movement key, the DLL) gets you up
+window.gsBarAsk = function (id) {
+  if (!S || !(S.buttons || []).some(b => b.id === id)) return;
+  askId = id; askUntil = Date.now() + 4000; askText = "Leave?"; draw();
+  setTimeout(() => { if (Date.now() >= askUntil) { askText = ""; draw(); } }, 4100);
+};
+window.gsBarGaze = function (id) {   // 0.1.34c
+  gazeId = id || "";
+  if (gazeId && focusables().includes(gazeId)) focusId = gazeId;
+  $("aim").className = gazeId ? "on" : "";
+  if (S) draw();
+};
+window.gsBarMode = function (m) { mouse = m === "mouse"; draw(); };
+window.gsBarHide = function () { S = null; spots = null; $("bar").style.display = "none"; $("spots").innerHTML = ""; };
+window.gsBarStyle = function (st) { style = st === "table" ? "table" : "bar"; document.body.className = style === "table" ? "table" : ""; draw(); drawSpots(); };
+window.gsBarSpots = function (o) { if (typeof o === "string") { try { o = JSON.parse(o); } catch (e) { return; } } spots = o; drawSpots(); };
+
+// 0.1.38 (his note: a left click does nothing on your turn - pick, then E): the bar is drawn again every time what you look
+// at changes, so the button under the cursor was a new one between the press and the release and "click" never came.
+// A press (mousedown) is enough now.
+document.addEventListener("mousedown", e => {
+  if (e.button !== 0) return;
+  if (e.target.closest("#rulesLink")) { send("press:rules"); return; }   // 0.1.39
+  if (e.target.closest("#mode")) { send(mouse ? "keys" : "mouse"); return; }
+  const tr = e.target.closest("#track");
+  if (tr) { const R = raiseOf(S), q = tr.getBoundingClientRect(); if (R) setAmt(R.min + (e.clientX - q.left) / q.width * (R.max - R.min)); return; }
+  const st = e.target.closest(".step") || e.target.closest(".st");
+  if (st) { stepAmt(Number(st.dataset.step)); return; }
+  const el = e.target.closest("[data-id]");
+  if (el && el.dataset.id) press(el.dataset.id);
+});
+document.addEventListener("wheel", e => { if (e.target.closest("#slate") || e.target.closest("#rs") || e.target.closest(".raise") || e.target.closest('[data-id="raise"]')) { key(e.deltaY < 0 ? "wheelup" : "wheeldown"); e.preventDefault(); } }, { passive: false });
+// with the cursor the page has the keyboard: the same keys work here
+document.addEventListener("keydown", e => {
+  if (!S) return;
+  const k = e.key, c = e.keyCode;
+  if (c === vkOf("left", 37)) key("left");
+  else if (c === vkOf("right", 39)) key("right");
+  else if (c === vkOf("up", 38)) key("up");
+  else if (c === vkOf("down", 40)) key("down");
+  else if (k === "e" || k === "E" || k === "Enter" || k === " ") key("use");
+  else if (c === vkOf("toggle", 75)) send("keys");
+  else {
+    const up = k.length === 1 ? k.toUpperCase() : k;
+    const b = (S.buttons || []).find(x => x.on && x.k && String(x.k).toUpperCase().split(/[ /]+/).includes(up));
+    if (b) press(b.id);
+  }
+  e.preventDefault();
+});
+</script>
+<script>
+/* 0.1.38 (his note: no sound on the buttons): a click on anything pressable (a pointer cursor, not greyed out) - the DLL plays the game's menu click */
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !window.gsClick) return;
+  for (var el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (el.classList && (el.classList.contains('off') || el.classList.contains('locked'))) return;
+    if (getComputedStyle(el).cursor === 'pointer') { window.gsClick('c'); return; }
+  }
+}, true);
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

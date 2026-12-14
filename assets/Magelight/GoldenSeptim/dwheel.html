@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* The Golden Septim - the Daedric Wheel (1.06, the Bloodmoon Pit). His dark panel and his 16 sigils (Art v10 P1, W2).
+   window.gsDWheel({gold, cap, pays:[16 x tenths of the stake], msg}) -> window.gsDWheelMsg('spin;STAKE' | 'close') */
+html { font-size: calc(100vh / 74); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #e8dcc4; user-select: none; }
+#dim { position: absolute; inset: 0; background: rgba(0,0,0,0.55); }
+#box { position: absolute; left: 50%; top: 5vh; width: 56rem; height: 90vh; margin-left: -28rem; box-sizing: border-box;
+  background: url(img/pit/panel_bloodmoon.png) center / 100% 100% no-repeat; filter: drop-shadow(0 0.6rem 1.2rem rgba(0,0,0,0.9));
+  padding: 4rem 4.4rem 3rem; display: flex; flex-direction: column; animation: rise 0.35s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } to { opacity: 1; transform: none; } }
+h1 { font-weight: normal; font-size: 2.4rem; letter-spacing: 0.45rem; text-transform: uppercase; text-align: center; margin: 0 0 0.2rem; color: #d6c3a0; }
+.sub { text-align: center; color: #b09a78; font-size: 1.2rem; margin-bottom: 1rem; }
+#grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem; }
+.f { text-align: center; padding: 0.45rem 0.2rem 0.4rem; border: 0.12rem solid rgba(160,40,30,0.45); border-radius: 0.4rem; background: rgba(20,6,6,0.55); }
+.f img { width: 4.2rem; height: 4.2rem; display: block; margin: 0 auto 0.2rem; filter: drop-shadow(0 0.15rem 0.3rem #000); }
+.f .n { font-size: 1.05rem; color: #d8c8a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f .x { font-size: 1.35rem; color: #8a7a64; }
+.f.win { border-color: rgba(226,194,122,0.65); background: rgba(60,16,10,0.65); }
+.f.win .x { color: #e2c27a; }
+.f.big { box-shadow: 0 0 0.7rem rgba(226,194,122,0.45); animation: glow 1.6s ease-in-out infinite alternate; }
+@keyframes glow { from { box-shadow: 0 0 0.3rem rgba(226,194,122,0.25); } to { box-shadow: 0 0 1rem rgba(226,194,122,0.6); } }
+.row { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.6rem; margin: 0.9rem 0 0.4rem; }
+.btn { padding: 0.35rem 1.1rem; font-size: 1.2rem; letter-spacing: 0.12rem; text-transform: uppercase; cursor: pointer;
+  border: 0.12rem solid rgba(214,195,160,0.45); border-radius: 0.25rem; color: #e8dcc4; background: rgba(40,10,8,0.6); }
+.btn:hover { background: rgba(120,24,18,0.6); }
+.btn.on { border-color: #e2c27a; color: #f3dfa8; background: rgba(120,24,18,0.75); }
+.btn.off { opacity: 0.35; pointer-events: none; }
+.big { font-size: 1.6rem; padding: 0.5rem 2.4rem; }
+#msg { text-align: center; color: #ff8a6a; min-height: 1.6rem; font-size: 1.2rem; }
+#foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 1.2rem; color: #b09a78; }
+</style>
+</head>
+<body data-fx="fade embers-purple">
+<div id="dim"></div>
+<div id="box">
+  <h1>The Daedric Wheel</h1>
+  <div class="sub">Sixteen princes. Where the wheel stops, that prince decides what your stake brings back.</div>
+  <div id="grid"></div>
+  <div class="row" id="stakes"></div>
+  <div class="row"><span class="btn big" id="spin">Spin</span></div>
+  <div id="msg"></div>
+  <div id="foot">
+    <div><span id="gold">0</span> gold &middot; your limit <span id="cap">0</span></div>
+    <span class="btn" id="close">Leave</span>
+  </div>
+</div>
+<script>
+(function () {
+  var P = ['Azura', 'Boethiah', 'Clavicus Vile', 'Hermaeus Mora', 'Hircine', 'Malacath', 'Mehrunes Dagon', 'Mephala',
+           'Meridia', 'Molag Bal', 'Namira', 'Nocturnal', 'Peryite', 'Sanguine', 'Sheogorath', 'Vaermina'];
+  var STAKES = [10, 25, 50, 100, 250, 500, 1000];
+  var st = { gold: 0, cap: 0, pays: [], msg: '' }, stake = 0;
+  function $(id) { return document.getElementById(id); }
+  function send(s) { if (window.gsDWheelMsg) window.gsDWheelMsg(s); }
+  function mult(t) { return t % 10 ? (t / 10).toFixed(1) + 'x' : (t / 10) + 'x'; }
+  function draw() {
+    $('gold').textContent = st.gold; $('cap').textContent = st.cap;
+    var g = $('grid'); g.innerHTML = '';
+    P.forEach(function (n, i) {
+      var t = st.pays[i] | 0, d = document.createElement('div');
+      d.className = 'f' + (t > 0 ? ' win' : '') + (t >= 30 ? ' big' : '');
+      d.innerHTML = '<img><div class="n"></div><div class="x"></div>';
+      d.querySelector('img').src = 'img/pit/sigil_' + n.toLowerCase().replace(/ /g, '_') + '.png';
+      d.querySelector('.n').textContent = n;
+      d.querySelector('.x').textContent = t > 0 ? mult(t) : 'lose';
+      g.appendChild(d);
+    });
+    var r = $('stakes'); r.innerHTML = '';
+    STAKES.filter(function (v) { return v <= st.cap; }).forEach(function (v) {
+      var b = document.createElement('span'); b.className = 'btn' + (v === stake ? ' on' : '') + (v > st.gold ? ' off' : '');
+      b.textContent = v; b.onclick = function () { stake = v; draw(); }; r.appendChild(b);
+    });
+    $('spin').className = 'btn big' + (stake > 0 && stake <= st.gold ? '' : ' off');
+    $('spin').textContent = stake > 0 ? 'Spin for ' + stake + ' gold' : 'Spin';
+    $('msg').textContent = st.msg || (stake ? '' : 'Choose your stake.');
+  }
+  window.gsDWheel = function (j) {
+    try { var d = typeof j === 'string' ? JSON.parse(j) : j; } catch (e) { return; }
+    for (var k in d) st[k] = d[k];
+    if (stake > st.cap) stake = 0;
+    draw();
+  };
+  $('spin').onclick = function () { if (stake > 0) send('spin;' + stake); };
+  $('close').onclick = function () { send('close'); };
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase();
+    if (k === 'escape' || k === 'q' || k === 'backspace') send('close');
+    if ((k === 'enter' || k === 'e') && stake > 0) send('spin;' + stake);
+  });
+  draw();
+})();
+</script>
+<script>
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !window.gsClick) return;
+  for (var el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (el.classList && (el.classList.contains('off') || el.classList.contains('locked'))) return;
+    if (getComputedStyle(el).cursor === 'pointer') { window.gsClick('c'); return; }
+  }
+}, true);
+</script>
+<script src="lang.js"></script>
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* The Golden Septim - the Shooting Hall's scoreboard (0.1.25): a HUD at the top right, takes no input.
+   window.gsRange({title, shots, mine:[..], rivals:[{n, s:[..]}], msg, final}) */
+html { font-size: calc(100vh / 74); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; pointer-events: none; }
+body { font-family: 'Futura Condensed', 'Futura', 'Segoe UI', 'Arial Narrow', Arial, sans-serif; color: #e9e6df; text-shadow: 0 0 0.25rem #000; }
+#board { position: absolute; right: 3rem; top: 6rem; width: 30rem; padding: 0.8rem 1.4rem 1rem;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.75), rgba(0,0,0,0.55)); border-radius: 0.3rem; }
+.t { font-size: 1.4rem; letter-spacing: 0.3rem; text-transform: uppercase; color: #f1d27a; text-align: center; }
+.row { display: flex; align-items: center; margin-top: 0.45rem; font-size: 1.2rem; }
+.row .nm { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .sh { display: flex; gap: 0.25rem; }
+.row .sh span { width: 1.9rem; text-align: center; border: 0.08rem solid rgba(233,230,223,0.3); border-radius: 0.15rem; font-size: 1.05rem; }
+.row .sh span.ten { color: #f1d27a; border-color: #f1d27a; }
+.row .tot { width: 3.2rem; text-align: right; color: #fff; }
+.row.you .nm { color: #fff; }
+.msg { margin-top: 0.6rem; text-align: center; color: #e2a35a; font-size: 1.15rem; min-height: 1.3rem; }
+/* 0.1.36b (his art v6): the scores in chalk on his slate (img/range_score.png - the rope at the top, a pine frame) */
+#board { background: none !important; border-style: solid; border-width: 10.5rem 3.6rem 4.4rem; border-image: url(img/range_score.png) 330 115 145 fill / 10.5rem 3.6rem 4.4rem stretch; padding-bottom: 1.2rem !important;
+  padding: 0 0.6rem 1.2rem !important; border-radius: 0 !important; top: 2rem !important; width: 31rem !important; font-family: "Segoe Print", "Comic Sans MS", "Palatino Linotype", serif;
+  color: #f2f0e6; text-shadow: 0 0 0.15rem rgba(255,255,255,0.35); }
+#board .t { color: #fff6d8 !important; }
+#board .row .sh span { border-color: rgba(242,240,230,0.35) !important; }
+</style>
+</head>
+<body>
+<div id="board">
+  <div class="t" id="title">Contest</div>
+  <div id="rows"></div>
+  <div class="msg" id="msg"></div>
+</div>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function row(name, shots, n, you, showTotal) {
+    var r = document.createElement('div'); r.className = 'row' + (you ? ' you' : '');
+    var tot = 0, cells = '';
+    for (var i = 0; i < n; i++) {
+      var v = shots[i];
+      if (typeof v === 'number') tot += v;
+      cells += '<span class="' + (v === 10 ? 'ten' : '') + '">' + (typeof v === 'number' ? v : '') + '</span>';
+    }
+    r.innerHTML = '<div class="nm"></div><div class="sh">' + cells + '</div><div class="tot"></div>';
+    r.querySelector('.nm').textContent = name;
+    r.querySelector('.tot').textContent = showTotal ? tot : '';
+    return r;
+  }
+  window.gsRange = function (j) {
+    try { var d = typeof j === 'string' ? JSON.parse(j) : j; } catch (e) { return; }
+    $('title').textContent = d.title || 'Contest';
+    var rows = $('rows'); rows.innerHTML = '';
+    var n = d.shots || 5;
+    rows.appendChild(row('You', d.mine || [], n, true, true));
+    (d.rivals || []).forEach(function (r) { rows.appendChild(row(r.n, r.s || [], n, false, !!d.final)); });
+    $('msg').textContent = d.msg || '';
+  };
+})();
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+</body>
+</html>

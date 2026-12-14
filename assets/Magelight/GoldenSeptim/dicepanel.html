@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>The Golden Septim - dice</title>
+<style>
+/* The dice tables' score panel (a HUD: no input). The DLL calls gsDice({...}) whenever something changes. */
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #2a1d12; }
+#panel { display: none; margin: 4px; width: 420px; box-sizing: border-box;   /* 0.1.42b: no height cap (his test: the text was cut) */
+  background: url(img/panel_paper.png) center / 100% 100% no-repeat;   /* 0.1.34 (his wish + art v4): a torn sheet of paper, ink on it */
+  border: 0; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.8)); padding: 36px 46px 32px; }
+h1 { margin: 0 0 8px; font-size: 21px; font-weight: normal; color: #6a2e0e; letter-spacing: 1px; }
+h1 small { float: right; font-size: 16px; color: #2a1d12; margin-top: 4px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0; font-size: 17px; }
+.row b { font-size: 22px; font-weight: normal; }
+.who { color: #2a1d12; font-weight: 600; }   /* 0.1.42b: darker */
+.you b { color: #2f6a22; }
+.house b { color: #8a2a1a; }
+.bar { height: 6px; background: rgba(42,29,18,0.15); border-radius: 3px; margin: 2px 0 8px; overflow: hidden; }
+.bar div { height: 100%; border-radius: 3px; }
+.small { font-size: 15px; color: #2a1d12; font-weight: 600; }   /* 0.1.42b: darker */
+#status { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(90,64,32,0.5); font-size: 16px; line-height: 1.35; min-height: 22px; }
+.active { text-decoration: underline; text-decoration-color: #8a2a1a; color: #2a1d12; }
+/* 0.1.32 (his test: "blackjack needs a HUD like poker"): the cards as pictures under their row (the Hold'em page's classic cards) */
+.cards { display: flex; gap: 5px; margin: 2px 0 8px; }
+.cards img { height: 78px; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.7); }
+/* 0.1.33c (his wish: "show dice and cards on the panel instead of 1-1-4 or J, Q"): small dice with pips */
+.dk { display: inline-grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: 24px; height: 24px;
+  padding: 3px; box-sizing: border-box; border-radius: 5px; background: #f1ead8; box-shadow: inset 0 -2px 0 #c9bfa4; margin: 0 2px;
+  vertical-align: middle; }
+.dk i { width: 5px; height: 5px; border-radius: 50%; background: #2a1d12; align-self: center; justify-self: center; visibility: hidden; }
+.dk i.on { visibility: visible; }
+.dk.hot { box-shadow: 0 0 0 2px #8a2a1a, inset 0 -2px 0 #c9bfa4; }
+.dk.dim { opacity: 0.35; }
+.dk.big { width: 34px; height: 34px; padding: 5px; }
+.dk.big i { width: 7px; height: 7px; }
+.dk.pic { background-color: transparent; background-position: center; background-size: 100% 100%; background-repeat: no-repeat;
+  box-shadow: none; width: 28px; height: 28px; }
+.dk.pic.big { width: 40px; height: 40px; }
+.dk.pic.hot { box-shadow: 0 0 0 2px #8a2a1a; border-radius: 6px; }
+/* 0.1.41 (his wish: no Rules button - "2-3 lines about what to do" on the side panel) */
+#how { font-size: 14.5px; line-height: 1.35; color: #1e140b; font-weight: bold;   /* 0.1.42b (his test): darker, bold */ margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(90,64,32,0.35); }
+#how:empty { display: none; }
+.drow { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 2px; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1 id="title">Six Bones<small id="bet"></small></h1>
+  <div id="how"></div>
+  <div id="body"></div>
+  <div id="status"></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+// 0.1.34: his dice pictures (img/die_1..6.png); the pip drawing stays for any other value
+function dk(v, cls) {
+  if (v >= 1 && v <= 6) return `<span class="dk pic ${cls || ""}" style="background-image:url(img/die_${v}.png)"></span>`;
+  const on = PIPS[v] || []; let h = ""; for (let i = 0; i < 9; ++i) h += `<i${on.includes(i) ? ' class="on"' : ""}></i>`; return `<span class="dk ${cls || ""}">${h}</span>`; }
+function bar(v, max, col) { const p = Math.max(0, Math.min(100, max ? 100 * v / max : 0)); return `<div class="bar"><div style="width:${p}%;background:${col}"></div></div>`; }
+// 0.1.41: what to do, in two or three lines (the side panel instead of the rules book)
+const HOW = {
+  "Blackjack": "Get closer to 21 than the dealer without going over. Hit takes a card, Stand stops, Double doubles your bet for one last card. The dealer stands on 17; a blackjack pays 3 to 2.",
+  "Find the Septim": "Watch the cup with the septim while the cups are swapped, then pick it. 3 finds in a row give your stake back, 5 pay x2, 7 x4, 10 x10, 15 x25. Take the money at a step or go on - a miss loses it.",
+  "Dice Poker": "Throw five dice, then pick the ones to throw again. The better hand wins the round: five of a kind, four of a kind, full house, straight, three of a kind, two pairs, a pair. Win the rounds to take the pot.",
+  "Six Bones": "Throw the dice and keep the ones that score: a 1 is 100, a 5 is 50, three of a kind is the face x 100 (three 1s: 1000), straights more. Throw the rest again or bank - a throw with nothing to keep loses the turn's points.",
+  "Liar's Dice": "Your dice are hidden under your cup. Bid how many dice of one face are on the whole table (ones are not wild); each bid must be higher. Doubt the last bid? Call Liar! - whoever was wrong loses a die. The last one with dice takes the pot."
+};
+window.gsDice = function (o) {
+  if (typeof o === "string") { try { o = JSON.parse(o); } catch (e) { return; } }
+  $("panel").style.display = "block";
+  $("title").firstChild.nodeValue = o.game || "";
+  $("bet").textContent = (o.bet || 0) + " gold";
+  $("how").textContent = HOW[o.game] || "";
+  let h = "";
+  if (o.lines) {   // 0.1.17: blackjack, the shell game: label / value rows
+    o.lines.forEach(l => {
+      let v = l.v;
+      if (l.cards && l.cards.length) { const m = String(v).split("="); v = m.length > 1 ? m.slice(1).join("=").trim() : ""; }   // 0.1.33c: the pictures say which cards
+      h += `<div class="row ${l.c || ""}"><span class="who">${esc(l.k)}</span><b>${esc(v)}</b></div>`;
+      if (l.cards && l.cards.length) h += `<div class="cards">` + l.cards.map(f => `<img src="holdem/cards/${esc(f)}.png" onerror="this.style.display='none'">`).join("") + `</div>`;
+    });
+  } else if (o.game === "Liar's Dice") {
+    h += `<div class="row small"><span>Pot: ${o.pot} gold</span><span>${o.total} dice on the table</span></div>`;
+    (o.players || []).forEach(p => {
+      const dots = "&#9679;".repeat(Math.max(0, p.dice)) + "<span style='opacity:.25'>" + "&#9679;".repeat(Math.max(0, 5 - p.dice)) + "</span>";
+      h += `<div class="row ${p.you ? "you" : ""}"><span class="who${p.turn ? " active" : ""}">${esc(p.name)}</span><span style="font-size:14px;letter-spacing:2px">${p.dice > 0 ? dots : "out"}</span></div>`;
+    });
+    if (o.mine && o.mine.length) h += `<div class="row small"><span>Your dice</span><span class="drow">${o.mine.map(v => dk(v, "big")).join("")}</span></div>`;
+    h += `<div class="row"><span class="who">Bid</span><b style="color:#6a2e0e">${esc(o.bid)}</b></div>`;
+    if (o.bidBy) h += `<div class="row small"><span>by ${esc(o.bidBy)}</span></div>`;
+    if (o.choice) h += `<div class="row you"><span class="who">Your bid</span><b>${esc(o.choice)}</b></div>`;
+    if (o.all && o.all.length) {   // 0.1.33: the cups are up - everyone's dice, the called face in gold
+      h += `<div class="row small" style="margin-top:6px"><span>On the table: ${o.count} &times; ${o.face}</span></div>`;
+      o.all.forEach(p => h += `<div class="row small"><span class="who">${esc(p.name)}</span><span class="drow">` +
+        p.vals.map(v => dk(v, v === o.face ? "hot" : "")).join("") + `</span></div>`);
+    }
+  } else if (o.game === "Dice Poker" && o.players) {   // 0.1.34: guests at the table - everyone against everyone, the pot to the winner
+    h += `<div class="row small"><span>Round ${o.round}</span><span>first to ${o.need} rounds</span></div>`;
+    h += `<div class="row small"><span>Pot: ${o.pot} gold</span><span>the winner takes it</span></div>`;
+    o.players.forEach(p => {
+      h += `<div class="row ${p.you ? "you" : ""}"><span class="who${p.turn ? " active" : ""}">${esc(p.name)}</span><b>${p.wins}</b></div>`;
+      h += `<div class="row small"><span>${esc(p.hand || "")}</span><span class="drow">${p.you ? "" : (p.vals || []).map(v => dk(v)).join("")}</span></div>`;
+    });
+  } else if (o.game === "Dice Poker") {
+    h += `<div class="row small"><span>Round ${o.round}</span><span>first to ${o.need} rounds</span></div>`;
+    h += `<div class="row you"><span class="who">You</span><b>${o.you}</b></div>`;
+    h += `<div class="row small"><span>${esc(o.handYou)}</span></div>`;
+    h += `<div class="row house"><span class="who">The house</span><b>${o.house}</b></div>`;
+    h += `<div class="row small"><span>${esc(o.handHouse)}</span></div>`;
+  } else {
+    h += `<div class="row you"><span class="who${o.turn === 0 ? " active" : ""}">You</span><b>${o.you}</b></div>${bar(o.you, o.target, "#8fc27a")}`;
+    h += `<div class="row house"><span class="who${o.turn === 1 ? " active" : ""}">The house</span><b>${o.house}</b></div>${bar(o.house, o.target, "#d4614a")}`;
+    h += `<div class="row small"><span>This turn: ${o.turnPts}</span><span>to ${o.target}</span></div>`;
+    if (o.picked > 0) h += `<div class="row small"><span>Picked dice: ${o.picked}</span></div>`;
+    else if (o.picked < 0) h += `<div class="row small"><span>Picked dice don't score</span></div>`;
+  }
+  if (o.dice && o.dice.length) {   // 0.1.17: your dice, numbered left to right (the number keys pick them)
+    h += `<div class="row small" style="margin-top:6px">` + o.dice.map(d => `<span style="text-align:center">` +   // 0.1.33c: dice, not numbers
+      `<span style="font-size:12px">${d.n ? d.n : "&nbsp;"}</span><br>${dk(d.v, "big" + (d.sel ? " hot" : d.aside ? " dim" : ""))}</span>`).join("") + `</div>`;
+  }
+  // 0.1.34c (his test: "a bit hard to see the dealer's dice"): the house's dice as big as yours, on their own line
+  if (o.opp && o.opp.length) h += `<div class="row house small" style="margin-top:6px"><span class="who">The house's dice</span></div><div class="drow" style="justify-content:flex-start;margin-bottom:4px">${o.opp.map(v => dk(v, "big")).join("")}</div>`;
+  if (o.keys) h += `<div class="small" style="color:#6a2e0e;margin-top:8px;line-height:1.4">${o.keys.split("   ").map(esc).join("<br>")}</div>`;
+  $("body").innerHTML = h;
+  $("status").textContent = o.status || "";
+};
+window.gsDiceHide = function () { $("panel").style.display = "none"; };
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+</body>
+</html>

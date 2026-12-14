@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- 1.02 (his wish): the purse - a small septim and your gold at the left edge, shown for 3 s when your gold changes in
+     the casino (the change floats up beside it; quick changes add up). A HUD: no input.
+     window.gsPurse({g: gold now, d: the change, s: size in % (ini PurseSize)}) -->
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+#wrap { position: absolute; left: 2.2vw; top: 57vh; transform-origin: left center; }
+#purse { position: relative; display: flex; align-items: center; gap: 0.9vh;
+  opacity: 0; transform: translateX(-1.6vh); transition: opacity 0.4s ease, transform 0.4s ease;
+  font-family: "Futura Condensed", "Futura", "Trebuchet MS", "Segoe UI", sans-serif; }
+#purse.in { opacity: 1; transform: none; }
+/* 1.02b (his note: smaller, a better icon): his septim (img/septim.png, the rules book's cover coin) with a soft shadow;
+   on every change it flips and a shine sweeps across it */
+#coin { position: relative; width: 2.6vh; height: 2.6vh; border-radius: 50%; overflow: hidden;
+  background: url(img/septim.png) center / 100% 100% no-repeat; box-shadow: 0 0 0.6vh rgba(0,0,0,0.85); }
+#coin::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, rgba(255,246,210,0) 0%, rgba(255,246,210,0.75) 50%, rgba(255,246,210,0) 100%); opacity: 0; }
+#coin.flip { animation: flip 0.5s ease; }
+#coin.flip::after { animation: shine 0.9s ease 0.35s; }
+@keyframes shine { 0% { left: -60%; opacity: 1; } 100% { left: 120%; opacity: 1; } }
+@keyframes flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0.1); } 100% { transform: scaleX(1); } }
+#amt { font-size: 2.3vh; color: #ece4d2; letter-spacing: 0.1vh; text-shadow: 0 0 0.6vh #000, 0 0 1.2vh #000; white-space: nowrap; }
+.dl { position: absolute; left: 100%; margin-left: 1.1vh; font-size: 2.1vh; white-space: nowrap; text-shadow: 0 0 0.6vh #000;
+  animation: up 1.4s ease forwards; }
+.plus { color: #a9d98c; }
+.minus { color: #e08a76; }
+@keyframes up { 0% { opacity: 0; transform: translateY(0.6vh); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-2.4vh); } }
+</style></head>
+<body data-fx="fade candle">
+<div id="wrap"><div id="purse"><div id="coin"></div><span id="amt">0</span></div></div>
+<script>
+(function () {
+  var W = document.getElementById('wrap'), P = document.getElementById('purse'), A = document.getElementById('amt'), C = document.getElementById('coin');
+  var shown = null, anim = 0, hideT = 0, sum = 0, sumT = 0;
+  function fmt(n) { return Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function count(to) {
+    if (anim) cancelAnimationFrame(anim);
+    var from = shown === null ? to : shown, t0 = performance.now(), d = 600;
+    function st(t) {
+      var k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3);
+      shown = from + (to - from) * e;
+      A.textContent = (to < 0 ? '-' : '') + fmt(shown);
+      if (k < 1) anim = requestAnimationFrame(st); else { shown = to; anim = 0; }
+    }
+    anim = requestAnimationFrame(st);
+  }
+  function delta(n) {
+    var old = P.querySelectorAll('.dl');
+    for (var i = 0; i < old.length; i++) old[i].remove();
+    if (!n) return;
+    var s = document.createElement('span');
+    s.className = 'dl ' + (n > 0 ? 'plus' : 'minus');
+    s.textContent = (n > 0 ? '+' : '−') + fmt(n);
+    P.appendChild(s);
+  }
+  window.gsPurse = function (o) {
+    if (!o) return;
+    if (o.s) W.style.transform = 'scale(' + Math.max(0.3, Math.min(3, o.s / 100)) + ')';
+    if (shown === null) shown = o.g - (o.d || 0);
+    P.classList.add('in');
+    C.classList.remove('flip'); void C.offsetWidth; C.classList.add('flip');
+    sum += o.d || 0;
+    clearTimeout(sumT); sumT = setTimeout(function () { sum = 0; }, 700);
+    delta(sum);
+    count(o.g);
+    clearTimeout(hideT); hideT = setTimeout(function () { P.classList.remove('in'); }, 3000);
+  };
+  window.gsPurseHide = function () { clearTimeout(hideT); P.classList.remove('in'); shown = null; };
+})();
+</script>
+<script src="lang.js"></script>   <!-- translations (window.gsLang) - the purse has no words, kept as on every page -->
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body></html>

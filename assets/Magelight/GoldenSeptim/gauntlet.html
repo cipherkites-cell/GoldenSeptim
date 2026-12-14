@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* The Golden Septim - the Gauntlet's HUD (1.06). Takes no input. Top middle: the wave, the undead left, what you take
+   home if you stop now; a big banner for each wave (wave N, cleared, you are down).
+   window.gsGaunt({wave, waves, name, left, bank, next, hp, banner, bn}) */
+html { font-size: calc(100vh / 74); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #efe4cc; user-select: none; }
+.ink { text-shadow: 0 0.12rem 0.25rem #000, 0 0 0.5rem #000; }
+#bar { position: absolute; left: 50%; top: 2.5vh; width: 46rem; margin-left: -23rem; display: flex; align-items: center; justify-content: space-between;
+  padding: 0.7rem 1.8rem; box-sizing: border-box; border-radius: 0.5rem;
+  /* 1.06 (his wish): his dark oak panel with iron studs and a blood-red line */
+  background: radial-gradient(circle at 0.75rem 0.75rem, #b8a888 0 0.16rem, #4a3a28 0.2rem, transparent 0.3rem), radial-gradient(circle at calc(100% - 0.75rem) 0.75rem, #b8a888 0 0.16rem, #4a3a28 0.2rem, transparent 0.3rem), radial-gradient(circle at 0.75rem calc(100% - 0.75rem), #b8a888 0 0.16rem, #4a3a28 0.2rem, transparent 0.3rem), radial-gradient(circle at calc(100% - 0.75rem) calc(100% - 0.75rem), #b8a888 0 0.16rem, #4a3a28 0.2rem, transparent 0.3rem), linear-gradient(180deg, rgba(30,8,6,0.5), rgba(12,3,2,0.72)), url(img/panel_oak.jpg) center / cover;
+  border: 0.2rem solid #241a12; box-shadow: inset 0 0 0 0.12rem rgba(200,64,44,0.65), inset 0 0 1.6rem rgba(0,0,0,0.85), 0 0.6rem 1.6rem rgba(0,0,0,0.8); }
+#bar .w { font-size: 1.5rem; letter-spacing: 0.25rem; text-transform: uppercase; color: #d6c3a0; }
+#bar .w small { display: block; font-size: 1rem; letter-spacing: 0.08rem; text-transform: none; color: #b09a78; }
+#bar .c { text-align: center; }
+#left { font-size: 2.2rem; color: #ff8a6a; line-height: 2.3rem; }
+#bar .c small { display: block; font-size: 0.95rem; color: #b09a78; }
+#bar .b { text-align: right; font-size: 1.3rem; color: #e2c27a; }
+#bar .b small { display: block; font-size: 1rem; color: #b09a78; }
+#banner { position: fixed; left: 0; right: 0; top: 24vh; text-align: center; font-size: 4.2rem; font-weight: bold; letter-spacing: 0.4rem; text-transform: uppercase;
+  color: #f0cc6e; pointer-events: none; opacity: 0; padding: 0.9rem 0; background: linear-gradient(90deg, transparent, rgba(12,3,2,0.82) 25%, rgba(12,3,2,0.82) 75%, transparent);
+  text-shadow: 0 0.18rem 0 #000, 0.12rem 0 0 #000, -0.12rem 0 0 #000; }
+#banner.down { color: #ff6a4a; }
+#banner.show { animation: ban 2.6s linear forwards; }
+/* 1.06 (his test: "stage cleared and next stage are very blurred"): no zoom and no blur any more - a sharp fade in and out */
+@keyframes ban { 0% { opacity: 0; } 10% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+</style>
+</head>
+<body data-fx="">
+<div id="bar" class="ink">
+  <div class="w"><span id="wave">Wave 1 of 5</span><small id="name"></small></div>
+  <div class="c"><div id="left">0</div><small>undead left</small></div>
+  <div class="b"><span id="bank">0</span> gold<small id="next"></small></div>
+</div>
+<div id="banner"></div>
+<script>
+(function () {
+  var lastBn = -1, lastBank = 0;
+  function $(id) { return document.getElementById(id); }
+  window.gsGaunt = function (j) {
+    try { var d = typeof j === 'string' ? JSON.parse(j) : j; } catch (e) { return; }
+    $('wave').textContent = 'Wave ' + d.wave + ' of ' + d.waves; $('name').textContent = d.name || '';
+    $('left').textContent = d.left | 0;
+    $('bank').textContent = d.bank | 0;
+    if ((d.bank | 0) > lastBank && lastBank >= 0 && window.GSFX) GSFX.glint($('bank').parentNode);   // 1.06: a gold gleam as your winnings grow
+    lastBank = d.bank | 0;
+    $('next').textContent = d.next ? 'next wave: ' + d.next : 'yours if you stop';
+    if (d.bn !== lastBn) {
+      var first = lastBn < 0; lastBn = d.bn;
+      if (!first || d.banner) {
+        var b = $('banner'); b.textContent = d.banner || ''; b.className = /down/i.test(d.banner) ? 'down' : '';
+        void b.offsetWidth; b.className += ' show';
+      }
+    }
+  };
+})();
+</script>
+<script src="lang.js"></script>
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

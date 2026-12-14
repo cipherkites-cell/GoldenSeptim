@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* The Golden Septim - the bookie's card (Magelight UI, with the mouse; the game waits while it is open).
+   Same look as the bet page: dark fading bands, thin light lines, plain light text. */
+html { font-size: calc(100vh / 74); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #2a1d12; user-select: none;  }
+#dim { position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
+#box { position: absolute; left: 50%; top: 8vh; width: 80rem; margin-left: -40rem;
+  background: url(img/panel_paper.png) center / 100% 100% no-repeat; filter: drop-shadow(0 0.3rem 0.9rem rgba(0,0,0,0.85)); padding: 1rem 4.5rem 1.4rem; box-sizing: border-box; }
+.line { height: 0.1rem; margin: 0.6rem 0; background: linear-gradient(to right, rgba(90,64,32,0), rgba(90,64,32,0.75) 20%, rgba(90,64,32,0.75) 80%, rgba(90,64,32,0)); }
+h1 { font-weight: normal; font-size: 1.9rem; letter-spacing: 0.5rem; text-transform: uppercase; text-align: center; margin: 0.3rem 0 0.2rem; color: #24170d; }
+.sub { text-align: center; color: #5e4a34; font-size: 1rem; }
+#card { display: flex; align-items: stretch; justify-content: center; gap: 1.2rem; margin: 1rem 0 0.4rem; }
+.fighter { flex: 1; border: 0.1rem solid rgba(70,46,20,0.35); border-radius: 0.25rem; padding: 0.7rem 1rem; background: rgba(255,246,222,0.35); }
+.fighter:hover { border-color: #24170d; }
+.fighter .n { font-size: 1.7rem; color: #24170d; }
+.fighter .st { font-size: 0.95rem; color: #5e4a34; margin-top: 0.1rem; }
+.fighter .row { display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 1.2rem; }
+.fighter .o { color: #8a5a10; font-size: 1.5rem; }
+.mid { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.1rem; color: #5e4a34; letter-spacing: 0.3rem; }
+.bet { margin-top: 0.6rem; padding: 0.3rem 0; text-align: center; font-size: 1.15rem; letter-spacing: 0.15rem; text-transform: uppercase;
+  cursor: pointer; border: 0.12rem solid rgba(70,46,20,0.5); border-radius: 0.2rem; }
+.bet:hover { background: rgba(70,46,20,0.18); color: #24170d; }
+.bet.on { border-color: #8a5a10; color: #8a5a10; }
+#chips { display: flex; justify-content: center; gap: 0.8rem; margin: 0.7rem 0 0.2rem; }
+.chip { width: 4.2rem; text-align: center; cursor: pointer; opacity: 0.55; font-size: 1rem; }
+.chip img { width: 3.4rem; height: 3.4rem; display: block; margin: 0 auto 0.2rem; }
+.chip.on, .chip:hover { opacity: 1; }
+.chip.on { color: #8a5a10; }
+#foot { display: flex; align-items: center; justify-content: space-between; margin-top: 0.7rem; font-size: 1.2rem; }
+.btn { padding: 0.35rem 1.5rem; font-size: 1.25rem; letter-spacing: 0.2rem; text-transform: uppercase; cursor: pointer; border: 0.12rem solid rgba(70,46,20,0.6); border-radius: 0.25rem; }
+.btn:hover { background: rgba(70,46,20,0.2); color: #24170d; }
+.btn.off { opacity: 0.35; pointer-events: none; }
+#foot > div:first-child { flex: 1; min-width: 0; margin-right: 1rem; }
+#foot > div:last-child { white-space: nowrap; }
+.bet.off { opacity: 0.3; pointer-events: none; }   /* 0.1.25: a side you may not bet on (it never looked off before) */
+#msg { color: #8a2a1a; }
+#champ { text-align: center; font-size: 1rem; color: #5e4a34; margin-top: 0.5rem; }
+/* 0.1.25: your followers, the tournament box (Arena) */
+#fol { display: flex; justify-content: center; gap: 0.8rem; margin-top: 0.6rem; flex-wrap: wrap; }
+#fol .btn { font-size: 1.05rem; padding: 0.25rem 1rem; }
+#tbox { margin: 0.6rem 0 0.2rem; text-align: center; }
+#tbox .tt { font-size: 1.5rem; letter-spacing: 0.3rem; text-transform: uppercase; color: #8a5a10; }
+#tbox .note { color: #5e4a34; font-size: 1.05rem; margin-top: 0.2rem; }
+/* 0.1.30f: eight fighters - quarter-finals, semi-finals, the final, the champion */
+#bracket { display: flex; justify-content: center; align-items: stretch; gap: 1.2rem; margin: 0.6rem 0; font-size: 0.95rem; height: 15rem; }
+#bracket .col { display: flex; flex-direction: column; justify-content: space-around; }
+#bracket .pair { display: flex; flex-direction: column; gap: 0.15rem; }
+#bracket .slot { border: 0.1rem solid rgba(70,46,20,0.35); border-radius: 0.2rem; padding: 0.1rem 0.6rem; min-width: 11rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 13rem; }
+#bracket .slot.out { opacity: 0.4; text-decoration: line-through; }
+#bracket .slot.win { border-color: #8a5a10; color: #8a5a10; }
+#bracket .slot.now { border-color: #24170d; color: #24170d; }
+#bracket .cap { text-align: center; color: #8a7a64; font-size: 0.8rem; letter-spacing: 0.1rem; text-transform: uppercase; }
+#tbtns { display: flex; justify-content: center; gap: 0.8rem; margin-top: 0.4rem; }
+/* 0.1.26: the Sundas brawl (the fist bookie) */
+#bbox { margin: 0.5rem 0 0.1rem; text-align: center; }
+#bbox .tt { font-size: 1.3rem; letter-spacing: 0.3rem; text-transform: uppercase; color: #8a5a10; }
+#bbox .note { color: #5e4a34; font-size: 1rem; margin-top: 0.15rem; }
+#bmen { display: flex; justify-content: center; gap: 0.6rem; margin-top: 0.4rem; flex-wrap: wrap; }
+#bmen .bet { margin-top: 0; padding: 0.25rem 0.9rem; font-size: 1rem; text-transform: none; letter-spacing: 0.05rem; min-width: 12rem; }
+#bmen .bet .o { color: #8a5a10; margin-left: 0.5rem; }
+#bmen .bet.down { opacity: 0.4; text-decoration: line-through; }
+.hide { display: none !important; }
+/* 0.1.36b (his art v6): the Fight Club's own look - his iron-bound oak board, the red title ribbon, the bracket on his
+   bracket board (the names on its brass plates) */
+#box { background: none !important; color: #f0e2c4; border-style: solid; border-width: 8.4rem 5rem 4.2rem;
+  border-image: url(img/arena_panel.png) 230 150 130 fill / 8.4rem 5rem 4.2rem stretch;   /* nine-slice: the top keeps its size */
+  padding: 0 1.8rem 0.4rem !important; filter: drop-shadow(0 0.5rem 1.2rem rgba(0,0,0,0.9)); top: 4vh !important; }
+h1 { background: url(img/arena_title.png) center / contain no-repeat; height: 6.6rem; line-height: 6.1rem; margin: -8.6rem auto 1.6rem !important;
+  width: 30rem; color: #ffe6a6 !important; text-shadow: 0 0.15rem 0.35rem #2a0000; font-size: 1.7rem !important; }
+#sub { margin-top: 0.2rem; }
+.sub, .note, #champ, #tbox .note, #bbox .note { color: #dcc9a3 !important; }
+.line { background: linear-gradient(to right, rgba(246,210,122,0), rgba(246,210,122,0.6) 20%, rgba(246,210,122,0.6) 80%, rgba(246,210,122,0)) !important; }
+.fighter { background: rgba(15,8,4,0.42) !important; border-color: rgba(230,190,120,0.35) !important; }
+.fighter:hover { border-color: #f6d27a !important; }
+.fighter .n { color: #fbe9c0 !important; } .fighter .st { color: #cdb894 !important; } .fighter .o { color: #f6d27a !important; }
+.mid { color: #f6d27a !important; text-shadow: 0 0.1rem 0.3rem #000; font-size: 1.5rem !important; }
+.bet, .btn { color: #f0e2c4 !important; border-color: rgba(230,190,120,0.55) !important; background: rgba(0,0,0,0.28); }
+.bet:hover, .btn:hover { background: rgba(246,210,122,0.18) !important; color: #fff3d6 !important; }
+.bet.on { color: #f6d27a !important; border-color: #f6d27a !important; }
+.chip { color: #e8d5ae; } .chip.on { color: #f6d27a !important; }
+#msg { color: #ff9e80 !important; }
+#tbox .tt, #bbox .tt { color: #f6d27a !important; text-shadow: 0 0.1rem 0.3rem #000; }
+#foot { color: #f0e2c4; }
+/* the bracket: his board (the inner part, img/bracket_inner.png) - the names on the plates (8 -> 4 -> 2 -> 1) */
+#bracket { position: relative; display: block !important; width: 54rem; height: 22.1rem; margin: 2.2rem auto 0.6rem !important;
+  background: url(img/bracket_inner.png) center / 100% 100% no-repeat; border-radius: 0.3rem; box-shadow: 0 0.2rem 0.8rem rgba(0,0,0,0.6); }
+#bracket.hide { display: none !important; }
+#bracket .plate { position: absolute; width: 18.79%; height: 9.92%; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  white-space: nowrap; text-overflow: ellipsis; font-size: 1.02rem; color: #2a1806; text-shadow: 0 0.06rem 0 rgba(255,236,180,0.7); padding: 0 0.6rem; box-sizing: border-box; }
+#bracket .plate.out { opacity: 0.5; text-decoration: line-through; }
+#bracket .plate.win { color: #6a1000; font-weight: bold; }
+#bracket .plate.now { box-shadow: 0 0 0.7rem 0.15rem rgba(255,214,120,0.85); border-radius: 0.2rem; }
+#bracket .plate.champ { font-size: 1.15rem; font-weight: bold; color: #5a0c00; }
+#bracket .cap { position: absolute; top: -1.4rem; width: 18.79%; text-align: center; color: #e8cf98; font-size: 0.8rem; letter-spacing: 0.1rem; text-transform: uppercase; }
+/* 1.06 (his wish): the shield mark under VS for a sword-and-shield bout */
+#shield { margin-top: 0.5rem; font-size: 0.9rem; letter-spacing: 0.12rem; text-transform: uppercase; color: #f6d27a; text-align: center; line-height: 1.1; }
+#shield .si { display: block; font-size: 2.2rem; font-family: "Segoe UI Symbol", "Segoe UI Emoji", sans-serif; letter-spacing: 0; }
+</style>
+</head>
+<body data-fx="fade embers">
+<div id="dim"></div>
+<div id="box">
+  <h1 id="h1">Fight Night</h1>
+  <div class="sub" id="sub">Pick a side, then the money. The house keeps a tenth. Nobody dies in these rings.</div>
+  <div class="line"></div>
+  <div id="card">
+    <div class="fighter" id="fa">
+      <div class="n" id="na">-</div>
+      <div class="st" id="sa">-</div>
+      <div class="row"><span id="ra">-</span><span class="o" id="oa">-</span></div>
+      <div class="bet" id="ba">Put it on <span id="ban">-</span></div>
+    </div>
+    <div class="mid">VS<div id="shield" class="hide"><span class="si">&#x1F6E1;</span>Shields</div></div>
+    <div class="fighter" id="fb">
+      <div class="n" id="nb">-</div>
+      <div class="st" id="sb">-</div>
+      <div class="row"><span id="rb">-</span><span class="o" id="ob">-</span></div>
+      <div class="bet" id="bb">Put it on <span id="bbn">-</span></div>
+    </div>
+  </div>
+  <div id="tbox" class="hide">
+    <div class="tt" id="ttitle">Tournament</div>
+    <div class="note" id="tnote"></div>
+    <div id="bracket" class="hide"></div>
+    <div class="note" id="tmatch"></div>
+    <div id="tbtns">
+      <span class="btn hide" id="tjoin">Join</span>
+      <span class="btn hide" id="tskip">Go to my next match</span>
+      <span class="btn hide" id="tfist">Fist tournament</span>
+      <span class="btn hide" id="tsword">Sword tournament</span>
+    </div>
+  </div>
+  <div id="bbox" class="hide">
+    <div class="tt">Arena Brawl</div>
+    <div class="note" id="bnote"></div>
+    <div id="bmen"></div>
+    <div id="bbtns" style="margin-top:0.4rem"><span class="btn" id="bjoin">Fight in it</span> &nbsp; <span class="btn" id="bstart">Start the brawl</span></div>
+  </div>
+  <div id="chips"></div>
+  <div id="fol"></div>
+  <div class="line"></div>
+  <div id="foot">
+    <div><span id="gold">0</span> gold<span id="stakedBox"> &nbsp;·&nbsp; on this fight <span id="staked">0</span></span><div id="msg"></div></div>
+    <div><span class="btn" id="records">Records</span> &nbsp; <span class="btn" id="mine">Fight myself</span> &nbsp;
+         <span class="btn" id="start">Start the fight</span> &nbsp; <span class="btn" id="close">Leave</span></div>
+  </div>
+  <div id="champ"></div>
+</div>
+<script>
+(function () {
+  var CHIPS = [10, 50, 100, 500, 1000];   // 1.04: + 1000 (fight bets go to 5000)
+  var st = { gold: 0, max: 1000, stake: 50, bet: [0, 0], busy: '', msg: '', a: null, b: null, champ: null, ring: 1, only: -1, fol: [], t: null, br: null };
+  function $(id) { return document.getElementById(id); }
+  function send(s) { if (window.gsFightMsg) window.gsFightMsg(s); }
+
+  function build() {
+    var c = $('chips');
+    CHIPS.forEach(function (v) {
+      var d = document.createElement('div'); d.className = 'chip'; d.dataset.v = v;
+      d.innerHTML = '<img src="img/chip_' + v + '.png" onerror="this.style.visibility=\'hidden\'">' + v;
+      d.onclick = function () { st.stake = v; draw(); };
+      c.appendChild(d);
+    });
+    $('ba').onclick = function () { send('bet;0;' + st.stake); };
+    $('bb').onclick = function () { send('bet;1;' + st.stake); };
+    $('start').onclick = function () { send('start'); };
+    $('mine').onclick = function () { send('me'); };
+    $('records').onclick = function () { send('records'); };
+    $('close').onclick = function () { send('close'); };
+    $('tjoin').onclick = function () { send('tjoin'); };
+    $('tskip').onclick = function () { send('tskip'); };   // 1.06: the other fighters' matches are decided at once
+    $('tfist').onclick = function () { send('tset;0'); };
+    $('tsword').onclick = function () { send('tset;1'); };
+    $('bstart').onclick = function () { send('bstart'); };
+    $('bjoin').onclick = function () { send('bjoin'); };
+  }
+
+  // 0.1.36b (his art v6): the names on the plates of his bracket board - positions in % of img/bracket_inner.png
+  var PLATES = [[1.61,4.31],[1.61,16.06],[1.61,27.81],[1.61,39.56],[1.61,51.31],[1.61,63.05],[1.61,74.80],[1.61,86.55],
+                [27.57,10.18],[27.57,33.68],[27.57,57.18],[27.57,80.68],[53.53,21.93],[53.53,68.93],[79.50,45.43]];
+  function bracket(t) {   // 0.1.30f: 8 -> 4 -> 2 -> 1
+    var w = t.w || [], e = t.bracket, cur = -1;
+    if (t.state !== 'done') for (var k = 0; k < 7; k++) if (w[k] === '?' || w[k] === undefined) { cur = k; break; }
+    function res(match, name) { var x = w[match]; if (x === undefined || x === '?') return 0; return x === name ? 1 : -1; }
+    var b = $('bracket'); b.innerHTML = '';
+    function plate(i, name, match, won, champ) {
+      var d = document.createElement('div');
+      d.className = 'plate' + (won === 1 ? ' win' : won === -1 ? ' out' : '') + (match === cur && won === 0 && name !== '?' ? ' now' : '') + (champ ? ' champ' : '');
+      d.style.left = PLATES[i][0] + '%'; d.style.top = PLATES[i][1] + '%';
+      d.textContent = name === '?' ? '' : name; b.appendChild(d);
+    }
+    for (var m = 0; m < 8; m++) plate(m, e[m], m >> 1, res(m >> 1, e[m]));
+    for (var m = 0; m < 4; m++) plate(8 + m, w[m] || '?', 4 + (m >> 1), res(4 + (m >> 1), w[m]));
+    plate(12, w[4] || '?', 6, res(6, w[4])); plate(13, w[5] || '?', 6, res(6, w[5]));
+    plate(14, w[6] || '?', 7, 0, true);
+    [['Quarter-finals', 1.61], ['Semi-finals', 27.57], ['Final', 53.53], ['Champion', 79.5]].forEach(function (c) {
+      var d = document.createElement('div'); d.className = 'cap'; d.textContent = c[0]; d.style.left = c[1] + '%'; b.appendChild(d);
+    });
+  }
+  function draw() {
+    var a = st.a || { n: '-', r: 1000, w: 0, l: 0, o: 1, s: '-' };
+    var b = st.b || { n: '-', r: 1000, w: 0, l: 0, o: 1, s: '-' };
+    $('na').textContent = a.n; $('nb').textContent = b.n;
+    $('sa').textContent = a.s; $('sb').textContent = b.s;
+    $('shield').classList.toggle('hide', !/shield/i.test((a.s || '') + (b.s || '')));   // 1.06: a sword-and-shield bout
+    $('ra').textContent = 'rating ' + a.r + '   ' + a.w + ' - ' + a.l + (a.f ? '   · ' + a.f : '');   // 0.1.42: the form
+    $('rb').textContent = 'rating ' + b.r + '   ' + b.w + ' - ' + b.l + (b.f ? '   · ' + b.f : '');
+    $('oa').textContent = a.o.toFixed(2); $('ob').textContent = b.o.toFixed(2);
+    $('ban').textContent = a.n; $('bbn').textContent = b.n;
+    $('ba').classList.toggle('on', st.bet[0] > 0);
+    $('bb').classList.toggle('on', st.bet[1] > 0);
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (d) {
+      var v = +d.dataset.v;
+      d.classList.toggle('on', v === st.stake);
+      d.classList.toggle('hide', v > st.max);
+    });
+    var staked = st.bet[0] + st.bet[1];
+    $('gold').textContent = st.gold;
+    $('staked').textContent = staked;
+    var broke = st.stake > st.gold, full = staked >= st.max, busy = !!st.busy;
+    var why = busy ? st.busy : full ? ' - the bookie takes ' + st.max + ' gold a fight at most' : broke ? ' - not enough gold' : '';
+    $('msg').textContent = st.msg ? st.msg : '';
+    $('sub').textContent = why || 'Pick ONE side, then the money. A winning bet pays stake x odds (stake included).';
+    $('start').classList.toggle('off', busy);
+    $('mine').classList.toggle('off', busy);
+    // 0.1.24: one side per fight - once your money is on one man, the other button is off
+    $('ba').classList.toggle('off', busy || broke || full || st.bet[1] > 0 || st.only === 1 || !st.a);
+    $('bb').classList.toggle('off', busy || broke || full || st.bet[0] > 0 || st.only === 0 || !st.b);
+    // 0.1.25: the Arena (tournament) or the Fight Club (fight yourself, your followers)
+    var arena = st.ring === 3, t = st.t;
+    $('mine').classList.toggle('hide', arena);
+    var tOn = !!(t && (t.state === 'open' || t.state === 'running')), bOn = !!(st.br && st.br.state === 'offer');
+    $('card').classList.toggle('hide', arena && !tOn);
+    $('chips').classList.toggle('hide', arena && !tOn && !bOn);
+    var fol = $('fol'); fol.innerHTML = '';
+    if (!arena) (st.fol || []).forEach(function (n, i) {
+      var b = document.createElement('span'); b.className = 'btn' + (busy ? ' off' : ''); b.textContent = 'Fight: ' + n;
+      b.onclick = function () { send('fol;' + i); }; fol.appendChild(b);
+    });
+    $('tbox').classList.toggle('hide', !arena || !t);
+    if (arena && t) {
+      $('ttitle').textContent = t.title;
+      $('tnote').textContent = t.why || t.note || (t.state === 'open' ? 'Eight fighters. Bet on the first match, or join (' + t.fee + ' gold). Prizes: ' + t.prize + ' · ' + t.prize2 + ' · ' + t.prize3 + ' for each losing semi-finalist.' : '');
+      var hasB = (t.bracket || []).length === 8;
+      $('bracket').classList.toggle('hide', !hasB);
+      if (hasB) bracket(t);
+      $('tmatch').textContent = t.match || '';
+      $('tjoin').classList.toggle('hide', !t.join);
+      $('tskip').classList.toggle('hide', !t.skip);
+      $('tjoin').textContent = 'Join (' + t.fee + ' gold)';
+      $('tfist').classList.toggle('hide', t.state !== 'choose');
+      $('tsword').classList.toggle('hide', t.state !== 'choose');
+      $('start').textContent = t.state === 'open' || t.state === 'running' ? 'Start the match' : 'Start';
+      $('start').classList.toggle('off', busy || !tOn);
+      $('start').classList.toggle('hide', !tOn);
+      $('h1').textContent = 'The Arena';
+    } else { $('start').textContent = 'Start the fight'; $('start').classList.remove('hide'); $('h1').textContent = 'Fight Night'; }
+    if (arena && t && t.state === 'closed' && bOn) $('tbox').classList.add('hide');   // a brawl day: the brawl box says it all
+    // 0.1.26: the brawl (0.1.30f: the Arena Bookie, every day but the tournament days; you may fight in it)
+    var br = st.br, showB = arena && !!br && br.state !== 'closed';
+    $('bbox').classList.toggle('hide', !showB);
+    if (showB) {
+      $('bnote').textContent = br.note || '';
+      var men = $('bmen'); men.innerHTML = '';
+      var mine = -1; (br.bet || []).forEach(function (v, i) { if (v > 0) mine = i; });
+      (br.n || []).forEach(function (n, i) {
+        var d = document.createElement('span');
+        var you = typeof br.you === 'number' ? br.you : -1;
+        var off = br.state !== 'offer' || busy || broke || (mine >= 0 && mine !== i) || ((br.bet[i] | 0) >= st.max) || (you >= 0 && you !== i);
+        d.className = 'bet' + ((br.bet[i] | 0) > 0 ? ' on' : '') + (off ? ' off' : '') + (br.down && br.down[i] ? ' down' : '');
+        d.textContent = n + ((br.bet[i] | 0) > 0 ? ' (' + br.bet[i] + ')' : '');
+        var o = document.createElement('span'); o.className = 'o'; o.textContent = (+br.o[i]).toFixed(2); d.appendChild(o);
+        d.onclick = function () { send('bbet;' + i + ';' + st.stake); };
+        men.appendChild(d);
+      });
+      $('bbtns').classList.toggle('hide', br.state !== 'offer');
+      $('bstart').classList.toggle('off', busy);
+      $('bjoin').classList.toggle('hide', !br.join);
+      $('bjoin').textContent = 'Fight in it (' + (br.fee | 0) + ' gold)';
+    }
+    if (st.champ) $('champ').textContent = 'Champion of the Pit - fists: ' + st.champ.f + '   ·   sword: ' + st.champ.s;
+    // 0.1.39 (his test: "the dialogue already asks fight or bet - no Fight myself here, the extra things not needed"): the
+    // page shows only what you asked for. Your own fight: the pair, the entry and the purse, Start / Leave.
+    var m = st.mode;
+    if (m) {
+      ['records', 'mine', 'fol', 'champ'].forEach(function (id) { $(id).classList.add('hide'); });
+      if (m === 2 && !arena) {
+        ['ba', 'bb', 'chips'].forEach(function (id) { $(id).classList.add('hide'); });
+        $('sub').textContent = busy ? st.busy : 'Your bout. The winner takes the purse.';
+      } else ['ba', 'bb'].forEach(function (id) { $(id).classList.remove('hide'); });
+    }
+    // 0.1.39 (his test: a lone "0" before the message): the amount on this fight only when there is one; the message under it
+    $('stakedBox').classList.toggle('hide', staked <= 0);
+  }
+
+  window.gsFight = function (j) {
+    try { var d = typeof j === 'string' ? JSON.parse(j) : j; } catch (e) { return; }
+    st.gold = d.gold | 0; st.max = d.maxbet | 0;
+    st.bet = [d.bet[0] | 0, d.bet[1] | 0];
+    st.busy = d.busy || ''; st.msg = d.msg || '';
+    st.a = d.a; st.b = d.b; st.champ = d.champ;
+    st.mode = d.mode | 0;   // 0.1.39: 1 = a bet, 2 = your own fight (what you asked the bookie), 0 = all
+    st.ring = d.ring | 0; st.only = typeof d.only === 'number' ? d.only : -1; st.fol = d.fol || []; st.t = d.t || null; st.br = d.br || null;
+    if (CHIPS.indexOf(st.stake) < 0) st.stake = 50;
+    draw();
+  };
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase();
+    if (k === 'enter') { send('start'); return; }
+    if (k >= '1' && k <= '5') { st.stake = CHIPS[+k - 1]; draw(); return; }   // 1.04: five chips
+    if (k === 'a') { if (st.only !== 1) send('bet;0;' + st.stake); return; }
+    if (k === 'd') { if (st.only !== 0) send('bet;1;' + st.stake); return; }
+    if (k === 'c' || k === 'escape') { send('close'); return; }
+    if (k === 'r') { send('records'); return; }
+  });
+  build(); draw();
+})();
+</script>
+<script>
+/* 0.1.38 (his note: no sound on the buttons): a click on anything pressable (a pointer cursor, not greyed out) - the DLL plays the game's menu click */
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !window.gsClick) return;
+  for (var el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (el.classList && (el.classList.contains('off') || el.classList.contains('locked'))) return;
+    if (getComputedStyle(el).cursor === 'pointer') { window.gsClick('c'); return; }
+  }
+}, true);
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

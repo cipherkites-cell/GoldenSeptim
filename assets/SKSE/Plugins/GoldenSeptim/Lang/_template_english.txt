@@ -1,0 +1,1488 @@
+; The Golden Septim - every text the game shows (the DLL and its pages), in English.
+; TO TRANSLATE: copy this file to <language>.txt in this folder (e.g. german.txt), translate the RIGHT side of each line
+; (after ==>), and set Language=german in SKSE\Plugins\GoldenSeptim.ini. Save the file as UTF-8.
+;   {}   a hole: a number, a name or a key the game puts there - keep it ({1} {2} ... put the holes in another order).
+;   A line you leave as it is stays English. Lines starting with ; are notes.
+;   Add the line LangLogMissing=1 to GoldenSeptim.ini: while you play, every text your file lacks is written to
+;   _missing.txt here.
+; Names of people, places and items are in GoldenSeptim.esp: translate them with xTranslator as usual.
+; The Hold'em panel also uses this file. The voices stay English.
+
+;
+Hit ==> Hit
+Stand ==> Stand
+Double ==> Double
+Less ==> Less
+More ==> More
+Deal ==> Deal
+Quit ==> Quit
+Swords ==> Swords
+Shields ==> Shields
+Dragons ==> Dragons
+Septims ==> Septims
+{} of {} ==> {} of {}
+Hit ({}) ==> Hit ({})
+Stand ({}) ==> Stand ({})
+Double (+{} gold, you have {}) ==> Double (+{} gold, you have {})
+Deal {} gold (you have {}) ==> Deal {} gold (you have {})
+Quit (you have {}) ==> Quit (you have {})
+You need {} gold for this table. ==> You need {} gold for this table.
+You don't have enough gold. ==> You don't have enough gold.
+{} gold bet. ==> {} gold bet.
+{} is out of gold and leaves the table. ==> {} is out of gold and leaves the table.
+The dealer shuffles the deck. ==> The dealer shuffles the deck.
+Blackjack ==> Blackjack
+You have {} gold. ==> You have {} gold.
+You lost {} gold. ==> You lost {} gold.
+Twenty-One for both. {} gold back. ==> Twenty-One for both. {} gold back.
+Twenty-One for the house. ==> Twenty-One for the house.
+Bust: {}. ==> Bust: {}.
+Bust: {}. ==> Bust: {}.
+Twenty-One! You won {} gold. ==> Twenty-One! You won {} gold.
+Dealer busts with {}. You won {} gold. ==> Dealer busts with {}. You won {} gold.
+{} against {}. You won {} gold. ==> {} against {}. You won {} gold.
+Dealer has {}. ==> Dealer has {}.
+Both {}. {} gold back. ==> Both {}. {} gold back.
+You leave the table {} gold richer. ==> You leave the table {} gold richer.
+You leave the table. The house took {} gold. ==> You leave the table. The house took {} gold.
+You leave the table. ==> You leave the table.
+Wait for the cards. ==> Wait for the cards.
+You don't have enough gold. ==> You don't have enough gold.
+Double: {} more gold. One card, no more. ==> Double: {} more gold. One card, no more.
+Wait for the cards. ==> Wait for the cards.
+{} gold a hand. ==> {} gold a hand.
+Not enough gold ({} a hand). ==> Not enough gold ({} a hand).
+Deal ({} gold) ==> Deal ({} gold)
+Leave ==> Leave
+Your turn: you have {}. ==> Your turn: you have {}.
+The card comes... ==> The card comes...
+The others play. ==> The others play.
+The dealer plays. ==> The dealer plays.
+Wait for the cards. ==> Wait for the cards.
+Hit ==> Hit
+Stand ==> Stand
+Double (+{}) ==> Double (+{})
+Blackjack ==> Blackjack
+Dealer ==> Dealer
+You ==> You
+This visit ==> This visit
++{} gold ==> +{} gold
+{} gold ==> {} gold
+1: Hit (one more card) ==> 1: Hit (one more card)
+2: Stand ==> 2: Stand
+3: Double (+{} gold, one card) ==> 3: Double (+{} gold, one card)
+{}: deal ({} gold) ==> {}: deal ({} gold)
+Not enough gold. ==> Not enough gold.
+twice: leave ==> twice: leave
+Blackjack ==> Blackjack
+Finish this game first (Quit to stop). ==> Finish this game first (Quit to stop).
+You need {} gold for this table. ==> You need {} gold for this table.
+The cards could not be laid out. ==> The cards could not be laid out.
+Closer to 21 than the dealer wins. Keys: {} deals, 1 hit, 2 stand, 3 double. ==> Closer to 21 than the dealer wins. Keys: {} deals, 1 hit, 2 stand, 3 double.
+Leave the table? Your {} gold bet stays with the house. Press {} again to leave. ==> Leave the table? Your {} gold bet stays with the house. Press {} again to leave.
+Leave the table? Press {} again. ==> Leave the table? Press {} again.
+You can double only on your first two cards. ==> You can double only on your first two cards.
+Wait for the cards. ==> Wait for the cards.
+You left the table. The {} gold bet stays with the house. ==> You left the table. The {} gold bet stays with the house.
+You leave the table {} gold richer. ==> You leave the table {} gold richer.
+You leave the table. The house took {} gold. ==> You leave the table. The house took {} gold.
+You leave the table. ==> You leave the table.
+The cards are gone. The game is over. ==> The cards are gone. The game is over.
+You walked away. The bet stays with the house. ==> You walked away. The bet stays with the house.
+You walked away from the table. ==> You walked away from the table.
+{} takes a card. ==> {} takes a card.
+{} is bust ({}). ==> {} is bust ({}).
+{} stands on {}. ==> {} stands on {}.
+
+;
+Sounds ==> Sounds
+Rolf Steady-Arm ==> Rolf Steady-Arm
+Inga Quickwrist ==> Inga Quickwrist
+Bjorn the Belly ==> Bjorn the Belly
+Freya Honeycake ==> Freya Honeycake
+Garrick Longreach ==> Garrick Longreach
+Hulda Crumb ==> Hulda Crumb
+Oswin Butterhand ==> Oswin Butterhand
+Asa Sweetjaw ==> Asa Sweetjaw
+Mead Slide ==> Mead Slide
+Sweetroll Contest ==> Sweetroll Contest
+Dance Contest ==> Dance Contest
+The Bartender's Contests ==> The Bartender's Contests
+Mead Slide ==> Mead Slide
+Drinking Contest ==> Drinking Contest
+Sweetroll Contest ==> Sweetroll Contest
+Dance Contest ==> Dance Contest
+{} points ==> {} points
+{} points ==> {} points
+{} sweetrolls ==> {} sweetrolls
+a contest ==> a contest
+You win the {} with {}! The pot: {} gold. ==> You win the {} with {}! The pot: {} gold.
+{} won the {} with {}. ==> {} won the {} with {}.
+{} points ==> {} points
+{} points ==> {} points
+{} sweetrolls ==> {} sweetrolls
+{} wins with {}. You: {}. ==> {} wins with {}. You: {}.
+New record! ==> New record!
+Round {}: your slide. ==> Round {}: your slide.
+{} slides... ==> {} slides...
+Gold! ==> Gold!
+Silver. ==> Silver.
+Copper. ==> Copper.
+Off the end - crash! ==> Off the end - crash!
+Too short. ==> Too short.
+{}: {} {} points. ==> {}: {} {} points.
+Sweetroll {} down! ==> Sweetroll {} down!
+*cough* *cough* - two seconds lost. ==> *cough* *cough* - two seconds lost.
+Eat! ==> Eat!
+{} chokes - *cough* *cough*! ==> {} chokes - *cough* *cough*!
+Time! ==> Time!
+Dance contest: {} seconds against {}. Hit the steps when they reach the line! ==> Dance contest: {} seconds against {}. Hit the steps when they reach the line!
+Dance! ==> Dance!
+The music stops! ==> The music stops!
+A contest is on already. ==> A contest is on already.
+The drinking contest has the table now. ==> The drinking contest has the table now.
+The entry is {} gold. ==> The entry is {} gold.
+Mead slide: 3 slides each, {} rivals. Your slide - stop the power marker. ==> Mead slide: 3 slides each, {} rivals. Your slide - stop the power marker.
+Sweetroll contest: 60 seconds against {}. Ready... ==> Sweetroll contest: 60 seconds against {}. Ready...
+You leave the contest. The others carry on without you. ==> You leave the contest. The others carry on without you.
+Data ==> Data
+Magelight ==> Magelight
+You left the floor: the contest goes on without you. ==> You left the floor: the contest goes on without you.
+The bartender runs the mead slide, the drinking contest and the sweetroll contest - the signs on the counter and the long table. ==> The bartender runs the mead slide, the drinking contest and the sweetroll contest - the signs on the counter and the long table.
+
+;
+Crowd ==> Crowd
+
+;
+Classic ==> Classic
+Heroes & Legends ==> Heroes & Legends
+The Civil War ==> The Civil War
+Dawnguard ==> Dawnguard
+Dibella's Favour ==> Dibella's Favour
+The Guilds ==> The Guilds
+Standard ==> Standard
+
+;
+Nothing ==> Nothing
+A pair ==> A pair
+Two pairs ==> Two pairs
+Three of a kind ==> Three of a kind
+Low straight ==> Low straight
+High straight ==> High straight
+Full house ==> Full house
+Four of a kind ==> Four of a kind
+Five of a kind ==> Five of a kind
+{} ({}s and {}s) ==> {} ({}s and {}s)
+Nothing (high {}) ==> Nothing (high {})
+The house ==> The house
+{}: roll your dice ==> {}: roll your dice
+1-5: pick dice to throw again ==> 1-5: pick dice to throw again
+{}: throw them (none picked: stand) ==> {}: throw them (none picked: stand)
+1-6: pick scoring dice ==> 1-6: pick scoring dice
+{}: keep them, throw the rest ==> {}: keep them, throw the rest
+{}: keep them and bank ==> {}: keep them and bank
+: next round ==> : next round
+{}: play again ({} gold) ==> {}: play again ({} gold)
+Roll the dice ==> Roll the dice
+Stand (keep all) ==> Stand (keep all)
+Throw the picked dice ==> Throw the picked dice
+Keep them, throw the rest ==> Keep them, throw the rest
+Keep them and bank ==> Keep them and bank
+Next round ==> Next round
+Play again ({} gold) ==> Play again ({} gold)
+Throw {} again ==> Throw {} again
+Stand (keep all) ==> Stand (keep all)
+Next round ==> Next round
+Play again ({} gold) ==> Play again ({} gold)
+Roll the dice ==> Roll the dice
+Mouse wheel: choose a die - click or E: throw it again (or keep it). ==> Mouse wheel: choose a die - click or E: throw it again (or keep it).
+Dice Poker ==> Dice Poker
+Dice Poker ==> Dice Poker
+Six Bones ==> Six Bones
+Dice Poker ==> Dice Poker
+Dice Poker ==> Dice Poker
+Six Bones ==> Six Bones
+Roll ({} gold at stake) ==> Roll ({} gold at stake)
+Throw again ==> Throw again
+Bank ==> Bank
+Throw ==> Throw
+Next round ==> Next round
+Keep {} and throw {} again ==> Keep {} and throw {} again
+Throw again (pick scoring dice first) ==> Throw again (pick scoring dice first)
+Keep {} and bank {} ==> Keep {} and bank {}
+Bank (pick scoring dice first) ==> Bank (pick scoring dice first)
+Throw {} {} again ==> Throw {} {} again
+Stand (keep this hand) ==> Stand (keep this hand)
+Play again ({} gold) ==> Play again ({} gold)
+Quit (you lose the {} gold) ==> Quit (you lose the {} gold)
+You win the pot: {} gold! You have {}. ==> You win the pot: {} gold! You have {}.
+You win the pot of {} gold. ==> You win the pot of {} gold.
+{} wins the pot of {} gold. You lost {} gold. ==> {} wins the pot of {} gold. You lost {} gold.
+{} wins the pot. ==> {} wins the pot.
+You won {} gold! You have {}. ==> You won {} gold! You have {}.
+Well thrown. The Golden Septim pays its debts. ==> Well thrown. The Golden Septim pays its debts.
+The house wins. You lost {} gold. ==> The house wins. You lost {} gold.
+It usually does. ==> It usually does.
+Your turn. ==> Your turn.
+The house's turn. ==> The house's turn.
+You bank {}. ==> You bank {}.
+The house banks {} ({} in all). ==> The house banks {} ({} in all).
+Nothing scores. You lose the {} points of this turn. ==> Nothing scores. You lose the {} points of this turn.
+Nothing scores. ==> Nothing scores.
+Nothing scores for the house. It loses {}. ==> Nothing scores for the house. It loses {}.
+Nothing scores for the house. ==> Nothing scores for the house.
+Pick the dice you keep (1-6), then {} to throw the rest or {} to bank. ==> Pick the dice you keep (1-6), then {} to throw the rest or {} to bank.
+The house keeps {} points. ==> The house keeps {} points.
+The house banks. ==> The house banks.
+Hot dice: the house throws all six again. ==> Hot dice: the house throws all six again.
+The house throws again. ==> The house throws again.
+Throw the rest ({}). ==> Throw the rest ({}).
+Your throw: {} rolls. ==> Your throw: {} rolls.
+The house throws. ==> The house throws.
+You have: ==> You have:
+Round {}: your throw. ==> Round {}: your throw.
+Pick the dice to throw again (1-5), then {}. Pick none to stand. ==> Pick the dice to throw again (1-5), then {}. Pick none to stand.
+{} throws {} again. ==> {} throws {} again.
+Round {} is drawn. ==> Round {} is drawn.
+You take round {} with {}. ==> You take round {} with {}.
+{} takes round {} with {}. ==> {} takes round {} with {}.
+{} gold on the table. ==> {} gold on the table.
+You leave the match. The house keeps your {} gold. ==> You leave the match. The house keeps your {} gold.
+You stand. ==> You stand.
+Those dice don't score. Pick ones, fives, three of a kind or a straight. ==> Those dice don't score. Pick ones, fives, three of a kind or a straight.
+Hot dice! All six again. ==> Hot dice! All six again.
+{} points this turn. Throwing the rest. ==> {} points this turn. Throwing the rest.
+Wait for the dice. ==> Wait for the dice.
+Wait for the dice. ==> Wait for the dice.
+Finish this game first. ==> Finish this game first.
+The dice could not be laid out. ==> The dice could not be laid out.
+Dice: {} rolls, 1-6 pick your dice (counted from the left), {} banks. The panel shows the keys. ==> Dice: {} rolls, 1-6 pick your dice (counted from the left), {} banks. The panel shows the keys.
+Wait for the dice. ==> Wait for the dice.
+The keys play again: 1-6 pick, {}, {}. ==> The keys play again: 1-6 pick, {}, {}.
+You left the match. The house keeps your {} gold. ==> You left the match. The house keeps your {} gold.
+The dice are gone. The game is over. ==> The dice are gone. The game is over.
+You walked away. The house keeps the bet. ==> You walked away. The house keeps the bet.
+
+;
+Brunhild Ale-Belly ==> Brunhild Ale-Belly
+Torsten the Barrel ==> Torsten the Barrel
+Gerda Mead-Hall ==> Gerda Mead-Hall
+Sven Bottomless ==> Sven Bottomless
+Old Hakon ==> Old Hakon
+Mirri Two-Mugs ==> Mirri Two-Mugs
+Big Ulla ==> Big Ulla
+Fenrik Iron-Gut ==> Fenrik Iron-Gut
+Round {}: the mugs are full. Drink! ==> Round {}: the mugs are full. Drink!
+Drinking Contest - {} mugs ==> Drinking Contest - {} mugs
+the drinking contest ==> the drinking contest
+Everyone else is under the table! You win the pot: {} gold. ==> Everyone else is under the table! You win the pot: {} gold.
+You push the mug away and leave the table. The others drink on. ==> You push the mug away and leave the table. The others drink on.
+The room spins... everything goes dark. ==> The room spins... everything goes dark.
+You passed out in round {}. {} took the pot. ==> You passed out in round {}. {} took the pot.
+You wake up in Guest Room {}. Hours have passed... ==> You wake up in Guest Room {}. Hours have passed...
+You wake up. Hours have passed... ==> You wake up. Hours have passed...
+You spill it down your shirt! (drunk {} of {}) The mug is still half full - again. ==> You spill it down your shirt! (drunk {} of {}) The mug is still half full - again.
+The table is moving. One more might be too many... ==> The table is moving. One more might be too many...
+Down it goes. (drunk {} of {}) ==> Down it goes. (drunk {} of {})
+{} slides off the bench! ==> {} slides off the bench!
+{} stares at the mug a long moment... and drinks it down. ==> {} stares at the mug a long moment... and drinks it down.
+{} spills half of it down the chin, but drinks. ==> {} spills half of it down the chin, but drinks.
+{} wipes the mouth and bangs the mug down. ==> {} wipes the mouth and bangs the mug down.
+Round {}: nobody falls. {} still drinking against you. ==> Round {}: nobody falls. {} still drinking against you.
+Round {}: {} {} under the table! {} left. ==> Round {}: {} {} under the table! {} left.
+The sweetroll contest has the table now. ==> The sweetroll contest has the table now.
+Your head is clear again. ==> Your head is clear again.
+
+;
+Casino ==> Casino
+Morning Star ==> Morning Star
+Sun's Dawn ==> Sun's Dawn
+First Seed ==> First Seed
+Rain's Hand ==> Rain's Hand
+Second Seed ==> Second Seed
+Midyear ==> Midyear
+Sun's Height ==> Sun's Height
+Last Seed ==> Last Seed
+Hearthfire ==> Hearthfire
+Frostfall ==> Frostfall
+Sun's Dusk ==> Sun's Dusk
+Evening Star ==> Evening Star
+{} of {}, 4E {} ==> {} of {}, 4E {}
+A guest swears the third reel of the Dwemer slots hums when a jackpot is near. The staff only smile. ==> A guest swears the third reel of the Dwemer slots hums when a jackpot is near. The staff only smile.
+The Masseuse at Dibella's Spring is booked until dawn most nights. Ask early. ==> The Masseuse at Dibella's Spring is booked until dawn most nights. Ask early.
+Someone has been practising the mead slide after closing. The bar top bears the marks. ==> Someone has been practising the mead slide after closing. The bar top bears the marks.
+The band is learning a new tune. Rumour says it is a love song for a certain croupier. ==> The band is learning a new tune. Rumour says it is a love song for a certain croupier.
+A merchant from Cyrodiil lost his cart at the dice tables and won it back at Six Bones. He left on foot anyway. ==> A merchant from Cyrodiil lost his cart at the dice tables and won it back at Six Bones. He left on foot anyway.
+The Range Master says the moving target is not rigged. The moving target says nothing. ==> The Range Master says the moving target is not rigged. The moving target says nothing.
+Three sweetrolls were found under a chair on the Pleasure Floor. The sweetroll champion denies everything. ==> Three sweetrolls were found under a chair on the Pleasure Floor. The sweetroll champion denies everything.
+A bard claims to have written a song about the shell game. It is very long and the ending is not happy. ==> A bard claims to have written a song about the shell game. It is very long and the ending is not happy.
+The Fight Club's fighters train at dawn. The guests in the rooms above have noticed. ==> The Fight Club's fighters train at dawn. The guests in the rooms above have noticed.
+The cashier has started keeping a second ledger. It lists who tips the croupiers. ==> The cashier has started keeping a second ledger. It lists who tips the croupiers.
+A traveller asked for a room with a view. He was given the one next to the bar. ==> A traveller asked for a room with a view. He was given the one next to the bar.
+Dibella's statue was polished this week. Some say the goddess smiled at the polisher. ==> Dibella's statue was polished this week. Some say the goddess smiled at the polisher.
+The bookie's odds on the old champion have never been longer. The old champion has never been angrier. ==> The bookie's odds on the old champion have never been longer. The old champion has never been angrier.
+A guest lost his boots at Liar's Dice. He was wearing two pairs, so nobody worried. ==> A guest lost his boots at Liar's Dice. He was wearing two pairs, so nobody worried.
+The lute player at the spring takes requests, but only for the same four tunes. ==> The lute player at the spring takes requests, but only for the same four tunes.
+The staff are asked to stop betting on which guest falls asleep at the tables first. ==> The staff are asked to stop betting on which guest falls asleep at the tables first.
+Jackpot ==> Jackpot
+The Gazette could not be opened. ==> The Gazette could not be opened.
+^(Wait (for|until) |Keys: |Dice: |Hold'em: your cards|Liar's Dice: |Closer to 21|Where is the septim|The keys play again| ==> ^(Wait (for|until) |Keys: |Dice: |Hold'em: your cards|Liar's Dice: |Closer to 21|Where is the septim|The keys play again|
+The dealer shuffles|Twenty-One!$|Bust: \d+\.$|To leave the table|The table is waiting|The blinds go up|The final table| ==> The dealer shuffles|Twenty-One!$|Bust: \d+\.$|To leave the table|The table is waiting|The blinds go up|The final table|
+The Golden Septim - Fight Club|Champion of the Pit \(|No (fist|sword) champion|Only the practice sword|Fists only in the ring| ==> The Golden Septim - Fight Club|Champion of the Pit \(|No (fist|sword) champion|Only the practice sword|Fists only in the ring|
+No armour in the ring|A cup for your room|Another plaque for your room|The Champion's Belt waits)| ==> No armour in the ring|A cup for your room|Another plaque for your room|The Champion's Belt waits)|
+( gold bet\.$| gold on the table\.$| gold in the pot\.$| is out of gold and leaves| is out\.$| plays? too: a pot)| ==> ( gold bet\.$| gold on the table\.$| gold in the pot\.$| is out of gold and leaves| is out\.$| plays? too: a pot)|
+^(Twenty-One (for both|for the house)|Bust: \d+\. You lost|Dealer (busts|has)|\d+ against \d+\.|Both \d+\.|Twenty-One! You won).* You have \d+ gold\.$| ==> ^(Twenty-One (for both|for the house)|Bust: \d+\. You lost|Dealer (busts|has)|\d+ against \d+\.|Both \d+\.|Twenty-One! You won).* You have \d+ gold\.$|
+^Double: \d+ more gold|^\d+ in a row! (You win|Take)|^Not this one\. You lost| ==> ^Double: \d+ more gold|^\d+ in a row! (You win|Take)|^Not this one\. You lost|
+^You win the pot: \d+ gold!|wins the pot of \d+ gold\. You lost|^You won \d+ gold! You have|^The house wins\. You lost|^You are out of dice\. You lost| ==> ^You win the pot: \d+ gold!|wins the pot of \d+ gold\. You lost|^You won \d+ gold! You have|^The house wins\. You lost|^You are out of dice\. You lost|
+^You win \d+ chips ==> ^You win \d+ chips
+Announcer ==> Announcer
+Announcer ==> Announcer
+Jackpot ==> Jackpot
+Grand Jackpot ==> Grand Jackpot
+{} gold! ==> {} gold!
+You took the Grand Jackpot: {} gold! ==> You took the Grand Jackpot: {} gold!
+{} took the Grand Jackpot: {} gold. ==> {} took the Grand Jackpot: {} gold.
+A guest ==> A guest
+You won the {}. ==> You won the {}.
+Trophies ==> Trophies
+A cup for your room: the {}. ==> A cup for your room: the {}.
+You won the {} and the title Champion of the Pit. ==> You won the {} and the title Champion of the Pit.
+Trophies ==> Trophies
+The Champion's Belt waits for you in your room. ==> The Champion's Belt waits for you in your room.
+Another plaque for your room. ==> Another plaque for your room.
+The Grand Jackpot: {} gold. Every slot pull feeds it - one lucky pull takes it all. ==> The Grand Jackpot: {} gold. Every slot pull feeds it - one lucky pull takes it all.
+The Grand Jackpot: {} gold. ==> The Grand Jackpot: {} gold.
+Trophies ==> Trophies
+
+;
+the plugin has another number of fighters ==> the plugin has another number of fighters
+Hrolf the Hammer ==> Hrolf the Hammer
+Gorm Stonejaw ==> Gorm Stonejaw
+Brynjar Ironfist ==> Brynjar Ironfist
+Kalf the Quiet ==> Kalf the Quiet
+Sigrid Steel ==> Sigrid Steel
+Dagny Ironsong ==> Dagny Ironsong
+Thora One-Eye ==> Thora One-Eye
+Ragnvald the Red ==> Ragnvald the Red
+Asta Quickfist ==> Asta Quickfist
+Ra'zhir Swiftpaw ==> Ra'zhir Swiftpaw
+Jorunn Red-Knuckle ==> Jorunn Red-Knuckle
+Bolgar gro-Shak ==> Bolgar gro-Shak
+Eira Swift ==> Eira Swift
+Marcus Ferro ==> Marcus Ferro
+Hakon Ashgrave ==> Hakon Ashgrave
+Cassius Blackblade ==> Cassius Blackblade
+Novice ==> Novice
+Brawler ==> Brawler
+Veteran ==> Veteran
+Champion ==> Champion
+Fist Bookie ==> Fist Bookie
+Sword Bookie ==> Sword Bookie
+Arena Bookie ==> Arena Bookie
+Your follower ==> Your follower
+Fighter ==> Fighter
+Fists ==> Fists
+Sword ==> Sword
+Fists ==> Fists
+Won the last {} ==> Won the last {}
+Won the last fight ==> Won the last fight
+Lost the last {} ==> Lost the last {}
+Lost the last fight ==> Lost the last fight
+No armour in the ring - the house keeps it on the bench for you. ==> No armour in the ring - the house keeps it on the bench for you.
+{}Ring rules: your health is {} for this bout. ==> {}Ring rules: your health is {} for this bout.
+No armour in the ring. ==> No armour in the ring.
+Only the practice sword in the ring. ==> Only the practice sword in the ring.
+Fists only in the ring. ==> Fists only in the ring.
+nobody yet ==> nobody yet
+nobody yet ==> nobody yet
+The brawl is on. Watch it, then come back. ==> The brawl is on. Watch it, then come back.
+A fight is on. Watch it, then come back. ==> A fight is on. Watch it, then come back.
+Follower ==> Follower
+Practice sword ==> Practice sword
+Fists ==> Fists
+and shield ==> and shield
+{}: your {} gold back. ==> {}: your {} gold back.
+The bookie's odds board is not working (Magelight UI 1.9+). ==> The bookie's odds board is not working (Magelight UI 1.9+).
+A new card ==> A new card
+The bookie has no pair for a fight now. ==> The bookie has no pair for a fight now.
+The bookie's odds board did not open. ==> The bookie's odds board did not open.
+The sword bookie: pick a side, then 'Start the fight'. ==> The sword bookie: pick a side, then 'Start the fight'.
+The fist bookie: pick a side, then 'Start the fight'. ==> The fist bookie: pick a side, then 'Start the fight'.
+Your ==> Your
+Your bet: {} on {} ==> Your bet: {} on {}
+Your bet: ==> Your bet:
+{} on {} ==> {} on {}
+Sword and shield ==> Sword and shield
+Practice swords ==> Practice swords
+Fists ==> Fists
+No fight, so your {} gold comes back. ==> No fight, so your {} gold comes back.
+No fight: nothing decided. ==> No fight: nothing decided.
+No fight ==> No fight
+a fight bet ==> a fight bet
+Knockout! ==> Knockout!
+Victory ==> Victory
+You win ==> You win
+on points ==> on points
+You beat {} in the Fight Club ({}{}). ==> You beat {} in the Fight Club ({}{}).
+wooden swords ==> wooden swords
+, a knockout ==> , a knockout
+{} beat you in the Fight Club ({}). ==> {} beat you in the Fight Club ({}).
+wooden swords ==> wooden swords
+You beat {}. Your rating is {} ({} - {}). ==> You beat {}. Your rating is {} ({} - {}).
+{} beats {} ({}: {} - {}). Rating {}. ==> {} beats {} ({}: {} - {}). Rating {}.
+wooden swords ==> wooden swords
+Your bet paid {} gold. ==> Your bet paid {} gold.
+Your bet lost. ==> Your bet lost.
+The winner's purse ==> The winner's purse
+Your follower's purse ==> Your follower's purse
+Your bet paid {} gold. ==> Your bet paid {} gold.
+Your bet lost. ==> Your bet lost.
+Purse: {} gold. ==> Purse: {} gold.
+A fight is on already. ==> A fight is on already.
+The brawl is on in the Arena. ==> The brawl is on in the Arena.
+The bookie has no pair for a fight now. ==> The bookie has no pair for a fight now.
+One of the fighters is not here any more. ==> One of the fighters is not here any more.
+Your follower is sitting down. Try again in a moment. ==> Your follower is sitting down. Try again in a moment.
+The ring is not in this plugin version. ==> The ring is not in this plugin version.
+One of them is sitting down. Try again in a moment. ==> One of them is sitting down. Try again in a moment.
+sword and shield ==> sword and shield
+wooden swords ==> wooden swords
+The entry for this fight is {} gold. ==> The entry for this fight is {} gold.
+{} steps into the ring against {}. ==> {} steps into the ring against {}.
+You step into the ring against {}. ==> You step into the ring against {}.
+{} against {} - {} gold on it. ==> {} against {} - {} gold on it.
+In the gold corner, {}! In the red corner, {}! ==> In the gold corner, {}! In the red corner, {}!
+{} rounds{}. ==> {} rounds{}.
+, tournament rules ==> , tournament rules
+Round {}! ==> Round {}!
+Three... two... one... fight! ==> Three... two... one... fight!
+Round {} ==> Round {}
+Fight! ==> Fight!
+Fight! ==> Fight!
+Three... two... one... FIGHT! ==> Three... two... one... FIGHT!
+Dry run: both men are on their marks (no fight started). ==> Dry run: both men are on their marks (no fight started).
+Someone left the ring: the fight stops. ==> Someone left the ring: the fight stops.
+What a blow! ==> What a blow!
+He felt that one! ==> He felt that one!
+The crowd is on its feet! ==> The crowd is on its feet!
+A heavy hit! ==> A heavy hit!
+The final bell! The judges score it {} to {} for {}. ==> The final bell! The judges score it {} to {} for {}.
+End of round {}. {} {} - {} {}. ==> End of round {}. {} {} - {} {}.
+End of round {} ==> End of round {}
+Rest ==> Rest
+End of round {} - rest ==> End of round {} - rest
+Time! The one with more health left takes it. ==> Time! The one with more health left takes it.
+You left the fight - it is called off, and your {} gold stays with the bookie. ==> You left the fight - it is called off, and your {} gold stays with the bookie.
+You left the fight - it is called off. ==> You left the fight - it is called off.
+No fight on the card. ==> No fight on the card.
+A fight is on - the next card is later. ==> A fight is on - the next card is later.
+The bookie takes {} gold a fight from you at most. ==> The bookie takes {} gold a fight from you at most.
+You can only bet on yourself. ==> You can only bet on yourself.
+You can only bet on {}. ==> You can only bet on {}.
+Your money is on {}. One side per fight. ==> Your money is on {}. One side per fight.
+{} gold on {}. ==> {} gold on {}.
+Champions of the Pit: ==> Champions of the Pit:
+No champions of the Pit yet. ==> No champions of the Pit yet.
+{} Your record: {} - {}, rating {}. ==> {} Your record: {} - {}, rating {}.
+In the Arena you fight by joining the tournament or the brawl. ==> In the Arena you fight by joining the tournament or the brawl.
+A fight is on already. ==> A fight is on already.
+The fight changed ==> The fight changed
+Nobody here can fight you now. ==> Nobody here can fight you now.
+{} waits in the ring for you. Entry {} gold, the winner's purse {} gold. ==> {} waits in the ring for you. Entry {} gold, the winner's purse {} gold.
+A fight is on already. ==> A fight is on already.
+That follower is not here. ==> That follower is not here.
+The fight changed ==> The fight changed
+Nobody here can fight your follower now. ==> Nobody here can fight your follower now.
+{} against {}. Entry {} gold, the purse {} gold. You may bet on {} only. ==> {} against {}. Entry {} gold, the purse {} gold. You may bet on {} only.
+NOT FOUND ==> NOT FOUND
+Fight Club self test: the page view is not ready. ==> Fight Club self test: the page view is not ready.
+Fight Club self test: the odds board is open. ==> Fight Club self test: the odds board is open.
+Fight Club self test: the board did not open. ==> Fight Club self test: the board did not open.
+
+;
+Not four free fighters for the brawl now. ==> Not four free fighters for the brawl now.
+No brawls here. ==> No brawls here.
+No brawl today: the tournament has the Arena. ==> No brawl today: the tournament has the Arena.
+The brawl is on. ==> The brawl is on.
+The brawl is over. Talk to me again for the next one. ==> The brawl is over. Talk to me again for the next one.
+You are one of the four. Last one standing gets {} gold - you may bet on yourself. ==> You are one of the four. Last one standing gets {} gold - you may bet on yourself.
+Four fighters, one ring, last one standing. Bet on ONE of them, or take a place yourself ({} gold). ==> Four fighters, one ring, last one standing. Bet on ONE of them, or take a place yourself ({} gold).
+No brawl on the card. ==> No brawl on the card.
+You fight in this one: you may bet on yourself only. ==> You fight in this one: you may bet on yourself only.
+Your money is on {}. One man per brawl. ==> Your money is on {}. One man per brawl.
+The bookie takes {} gold a brawl at most. ==> The bookie takes {} gold a brawl at most.
+{} gold on {} in the brawl. ==> {} gold on {} in the brawl.
+No brawl on the card. ==> No brawl on the card.
+You are in already. ==> You are in already.
+A place in the brawl costs {} gold. ==> A place in the brawl costs {} gold.
+You are in the brawl{}. Good luck! ==> You are in the brawl{}. Good luck!
+(your {} gold of bets back) ==> (your {} gold of bets back)
+The brawl is on already. ==> The brawl is on already.
+No brawl on the card. ==> No brawl on the card.
+A fight is on - the brawl comes after it. ==> A fight is on - the brawl comes after it.
+The Arena brawl needs the 0.1.30f plugin. ==> The Arena brawl needs the 0.1.30f plugin.
+{} not ready (sitting?). Try again in a moment. ==> {} not ready (sitting?). Try again in a moment.
+You are ==> You are
+The Arena Brawl! {}, {}, {} and {}{}. ==> The Arena Brawl! {}, {}, {} and {}{}.
+- {} gold of yours on it ==> - {} gold of yours on it
+You are out{}! {} left. ==> You are out{}! {} left.
+{} is out{}! {} left. ==> {} is out{}! {} left.
+a brawl bet ==> a brawl bet
+{} the Arena Brawl!{} ==> {} the Arena Brawl!{}
+The brawl's purse ==> The brawl's purse
+Last one standing ==> Last one standing
+You! ==> You!
+You won the Arena Brawl. ==> You won the Arena Brawl.
+{} won the Arena Brawl. ==> {} won the Arena Brawl.
+Three... two... one... BRAWL! ==> Three... two... one... BRAWL!
+Brawl! ==> Brawl!
+(out of the ring) ==> (out of the ring)
+Time! The one with the most health left takes it. ==> Time! The one with the most health left takes it.
+
+;
+Sundas ==> Sundas
+Morndas ==> Morndas
+Tirdas ==> Tirdas
+Middas ==> Middas
+Turdas ==> Turdas
+Fredas ==> Fredas
+Loredas ==> Loredas
+Fist ==> Fist
+Quarter-final {} ==> Quarter-final {}
+Semi-final {} ==> Semi-final {}
+The final ==> The final
+Not enough fighters here today for a tournament. ==> Not enough fighters here today for a tournament.
+There is no tournament to join now. ==> There is no tournament to join now.
+Too late: the tournament has started. ==> Too late: the tournament has started.
+You need {} wins in the Fight Club to enter (you have {}). ==> You need {} wins in the Fight Club to enter (you have {}).
+The entry costs {} gold. ==> The entry costs {} gold.
+You entered ==> You entered
+You are in the {} Tournament. Good luck! ==> You are in the {} Tournament. Good luck!
+No match to start. ==> No match to start.
+The bracket is not ready. ==> The bracket is not ready.
+the Fight Club ==> the Fight Club
+{}: {} gold for you. ==> {}: {} gold for you.
+{}: {} wins. ==> {}: {} wins.
+A semi-final place ==> A semi-final place
+You are out in the quarter-finals. ==> You are out in the quarter-finals.
+Next: {} - {} against {}. Start it at the Arena Bookie. ==> Next: {} - {} against {}. Start it at the Arena Bookie.
+You are the Champion of the Pit ({})! ==> You are the Champion of the Pit ({})!
+Champion of the Pit ==> Champion of the Pit
+Grand Tournament ({}) ==> Grand Tournament ({})
+The champion's prize ==> The champion's prize
+{} is the Champion of the Pit ({})! ==> {} is the Champion of the Pit ({})!
+Champion of the Pit ==> Champion of the Pit
+{} won the Grand Tournament ({}) - the new Champion of the Pit. ==> {} won the Grand Tournament ({}) - the new Champion of the Pit.
+Second place ==> Second place
+{} Tournament ==> {} Tournament
+Champion: {} ==> Champion: {}
+Tournament Arena ==> Tournament Arena
+Tournaments of eight: fists on {}, swords on {}. Every other day: the Arena Brawl. ==> Tournaments of eight: fists on {}, swords on {}. Every other day: the Arena Brawl.
+Today's tournament is over. ==> Today's tournament is over.
+Not enough fighters for today's tournament. ==> Not enough fighters for today's tournament.
+You need {} Fight Club wins to enter (you have {}). ==> You need {} Fight Club wins to enter (you have {}).
+Yesterday's tournament never started: your {} gold back. ==> Yesterday's tournament never started: your {} gold back.
+
+;
+Septim ==> Septim
+Sweetroll ==> Sweetroll
+Mead ==> Mead
+Crown ==> Crown
+Dragon ==> Dragon
+Kynareth ==> Kynareth
+
+;
+Akatosh ==> Akatosh
+Arkay ==> Arkay
+Dibella ==> Dibella
+Julianos ==> Julianos
+Mara ==> Mara
+Stendarr ==> Stendarr
+Talos ==> Talos
+Zenithar ==> Zenithar
+
+;
+Nirnroot ==> Nirnroot
+Skull ==> Skull
+
+;
+Swd ==> Swd
+Shd ==> Shd
+Drg ==> Drg
+Spt ==> Spt
+a pair of {} ==> a pair of {}
+{} and {}, same suit ==> {} and {}, same suit
+{} and {} ==> {} and {}
+{} high ==> {} high
+a pair of {} ==> a pair of {}
+two pair, {} and {} ==> two pair, {} and {}
+three {} ==> three {}
+a straight, {} high ==> a straight, {} high
+a {} flush, {} high ==> a {} flush, {} high
+a full house, {} over {} ==> a full house, {} over {}
+four {} ==> four {}
+A royal flush! ==> A royal flush!
+a straight flush, {} high ==> a straight flush, {} high
+high card ==> high card
+a pair ==> a pair
+two pairs ==> two pairs
+three of a kind ==> three of a kind
+a straight ==> a straight
+a flush ==> a flush
+a full house ==> a full house
+four of a kind ==> four of a kind
+a straight flush ==> a straight flush
+a hand ==> a hand
+Level {} ==> Level {}
+{} gold table ==> {} gold table
+Before the flop ==> Before the flop
+Flop ==> Flop
+Turn ==> Turn
+River ==> River
+Your turn: {} to call. ==> Your turn: {} to call.
+Fold ==> Fold
+Check ==> Check
+Call {} ==> Call {}
+Raise to ==> Raise to
+Bet ==> Bet
+more / less ==> more / less
+All in {} ==> All in {}
+Out of chips. Buy in again, or stand up to leave. ==> Out of chips. Buy in again, or stand up to leave.
+Out of chips, and this table needs {} gold. Stand up to leave. ==> Out of chips, and this table needs {} gold. Stand up to leave.
+Buy in ({} gold) ==> Buy in ({} gold)
+The tournament is over. ==> The tournament is over.
+A new tournament ({} gold) ==> A new tournament ({} gold)
+Waiting for the players of the tournament... ==> Waiting for the players of the tournament...
+Waiting for players to sit down... ==> Waiting for players to sit down...
+Wait for your turn. ==> Wait for your turn.
+Wait for the next hand. ==> Wait for the next hand.
+The next hand comes soon. ==> The next hand comes soon.
+Cards down ==> Cards down
+Look at the cards ==> Look at the cards
+Leave the table ==> Leave the table
+- flush and straight draw ==> - flush and straight draw
+- flush draw ==> - flush draw
+- straight draw ==> - straight draw
+Grand Tournament ==> Grand Tournament
+Grand Tournament ==> Grand Tournament
+{} gold buy-in, {} chips each. All the Poker Room tables play; the best share the prize pool. Starts in {} s. ==> {} gold buy-in, {} chips each. All the Poker Room tables play; the best share the prize pool. Starts in {} s.
+Your card ==> Your card
+Right mouse button: look at your cards ==> Right mouse button: look at your cards
+Out of chips. ==> Out of chips.
+Out of chips (this table needs {} gold). ==> Out of chips (this table needs {} gold).
+Buy in ({} gold) ==> Buy in ({} gold)
+The tournament is over. ==> The tournament is over.
+A new tournament ({} gold) ==> A new tournament ({} gold)
+Your turn: {} to call. ==> Your turn: {} to call.
+The players gather: the tournament starts in {} s. ==> The players gather: the tournament starts in {} s.
+Waiting for the players... ==> Waiting for the players...
+Waiting for players... ==> Waiting for players...
+Wait for your turn. ==> Wait for your turn.
+Wait for the next hand. ==> Wait for the next hand.
+Fold ==> Fold
+Check ==> Check
+Call {} ==> Call {}
+Check / Call ==> Check / Call
+Raise to ==> Raise to
+Bet ==> Bet
+All in ==> All in
+Raise ==> Raise
+Right mouse button: turn your cards down. ==> Right mouse button: turn your cards down.
+Right mouse button (or look at your cards + E): see your cards. ==> Right mouse button (or look at your cards + E): see your cards.
+Texas Hold'em ==> Texas Hold'em
+{} sits down and buys in. ==> {} sits down and buys in.
+Table {}: {} {} {} place{}. ==> Table {}: {} {} {} place{}.
+is out in ==> is out in
+({} gold) ==> ({} gold)
+{} comes over from table {} with {} chips. ==> {} comes over from table {} with {} chips.
+Table {} breaks up. ==> Table {} breaks up.
+The final table: {} players left. ==> The final table: {} players left.
+Small blind {} ==> Small blind {}
+Big blind {} ==> Big blind {}
+Call {} ==> Call {}
+Bet {}{} ==> Bet {}{}
+(all in) ==> (all in)
+Raise {}{} ==> Raise {}{}
+(all in) ==> (all in)
+(all in) ==> (all in)
+{} {} to {}{}. ==> {} {} to {}{}.
+(all in) ==> (all in)
+Check ==> Check
+Fold ==> Fold
+Fold ==> Fold
+all in ==> all in
+The flop. ==> The flop.
+The turn. ==> The turn.
+The river. ==> The river.
+All in: the cards are turned up. ==> All in: the cards are turned up.
+{} {} {} chips{}. ==> {} {} {} chips{}.
+at the showdown ==> at the showdown
+Your turn: check or bet. ==> Your turn: check or bet.
+Your turn: {} to call. ==> Your turn: {} to call.
+The table is waiting: 10 seconds. ==> The table is waiting: 10 seconds.
+Time is up: you check. ==> Time is up: you check.
+Time is up: you fold. ==> Time is up: you fold.
+stacks the chips a little too neatly. ==> stacks the chips a little too neatly.
+sits up straighter. ==> sits up straighter.
+can't quite hide a smile. ==> can't quite hide a smile.
+goes very still. ==> goes very still.
+glances toward the door. ==> glances toward the door.
+rubs the back of the neck. ==> rubs the back of the neck.
+looks at the pot a moment too long. ==> looks at the pot a moment too long.
+drums on the felt. ==> drums on the felt.
+checks the cards again. ==> checks the cards again.
+takes a slow sip. ==> takes a slow sip.
+The blinds go up: level {}. ==> The blinds go up: level {}.
+a Hold'em tournament ==> a Hold'em tournament
+You finish {} and win {} gold! ==> You finish {} and win {} gold!
+You are out in {} place. ==> You are out in {} place.
+{} is out in {} place{}. ==> {} is out in {} place{}.
+and wins {} gold ==> and wins {} gold
+{} is out of chips and leaves the table. ==> {} is out of chips and leaves the table.
+You are out of chips. ==> You are out of chips.
+The Grand Tournament: {} gold buy-in, {} chips each, all the Poker Room tables. The blinds go up every {} hands; tables break up as players go out. ==> The Grand Tournament: {} gold buy-in, {} chips each, all the Poker Room tables. The blinds go up every {} hands; tables break up as players go out.
+Tournament: {} gold buy-in, {} chips each. The blinds go up every {} hands; the last two share the prizes. ==> Tournament: {} gold buy-in, {} chips each. The blinds go up every {} hands; the last two share the prizes.
+Today the Poker Room plays the Grand Tournament - for {} members and up. ==> Today the Poker Room plays the Grand Tournament - for {} members and up.
+This table plays with the {} deck. ==> This table plays with the {} deck.
+Hold'em: your cards come face down - the right mouse button shows them. 1 fold, 2 check/call, 3 bet/raise, {}/{} or the wheel the amount, 4 all in. ==> Hold'em: your cards come face down - the right mouse button shows them. 1 fold, 2 check/call, 3 bet/raise, {}/{} or the wheel the amount, 4 all in.
+You cash out {} gold richer. ==> You cash out {} gold richer.
+You leave the table. The cards took {} gold. ==> You leave the table. The cards took {} gold.
+You leave the table even. ==> You leave the table even.
+You left the tournament: your place is lost. ==> You left the tournament: your place is lost.
+The tournament did not start: your buy-in comes back. ==> The tournament did not start: your buy-in comes back.
+You buy in again: {} chips. ==> You buy in again: {} chips.
+To leave the table: {} (twice). ==> To leave the table: {} (twice).
+Not enough players for the Grand Tournament: your buy-in comes back. ==> Not enough players for the Grand Tournament: your buy-in comes back.
+The Grand Tournament starts: {} players at {} tables, {} gold in the prize pool. ==> The Grand Tournament starts: {} players at {} tables, {} gold in the prize pool.
+The tournament starts: {} players, {} gold in the prize pool. ==> The tournament starts: {} players, {} gold in the prize pool.
+
+;
+Plugins ==> Plugins
+Up ==> Up
+Down ==> Down
+Left ==> Left
+Right ==> Right
+Enter ==> Enter
+Space ==> Space
+Backspace ==> Backspace
+Tab ==> Tab
+Esc ==> Esc
+Insert ==> Insert
+Delete ==> Delete
+Home ==> Home
+End ==> End
+Page Up ==> Page Up
+Page Down ==> Page Down
+Num 0 ==> Num 0
+Num 1 ==> Num 1
+Num 2 ==> Num 2
+Num 3 ==> Num 3
+Num 4 ==> Num 4
+Num 5 ==> Num 5
+Num 6 ==> Num 6
+Num 7 ==> Num 7
+Num 8 ==> Num 8
+Num 9 ==> Num 9
+Num * ==> Num *
+Num + ==> Num +
+Num - ==> Num -
+Num . ==> Num .
+Num / ==> Num /
+Shift ==> Shift
+Ctrl ==> Ctrl
+Alt ==> Alt
+Leave (press twice) ==> Leave (press twice)
+Any table, any contest ==> Any table, any contest
+Deal, roll, bid - a second key ==> Deal, roll, bid - a second key
+Every table (E always works too) ==> Every table (E always works too)
+Bank your points, take your gold ==> Bank your points, take your gold
+Six Bones, the Shell Game ==> Six Bones, the Shell Game
+Liar! ==> Liar!
+Liar's Dice ==> Liar's Dice
+Up - raise more, more dice ==> Up - raise more, more dice
+Hold'em, Liar's Dice, the dance ==> Hold'em, Liar's Dice, the dance
+Down - raise less, fewer dice ==> Down - raise less, fewer dice
+Hold'em, Liar's Dice, the dance ==> Hold'em, Liar's Dice, the dance
+Left - the button or cup before ==> Left - the button or cup before
+The tables, the dance ==> The tables, the dance
+Right - the button or cup after ==> Right - the button or cup after
+The tables, the dance ==> The tables, the dance
+Mouse or keys at the table ==> Mouse or keys at the table
+Hold'em, Blackjack, dice ==> Hold'em, Blackjack, dice
+Throw a knife ==> Throw a knife
+The Shooting Hall ==> The Shooting Hall
+The bookie's board ==> The bookie's board
+Beside a Fight Club bookie ==> Beside a Fight Club bookie
+The house does not know that key. Try another. ==> The house does not know that key. Try another.
+{} is the game's own key (or a die's number). Try another. ==> {} is the game's own key (or a die's number). Try another.
+The house's own keys again. ==> The house's own keys again.
+Cross ==> Cross
+Circle ==> Circle
+Square ==> Square
+Triangle ==> Triangle
+D-pad Up ==> D-pad Up
+D-pad Down ==> D-pad Down
+D-pad Left ==> D-pad Left
+D-pad Right ==> D-pad Right
+the House Rules ==> the House Rules
+Key Settings ==> Key Settings
+
+;
+{}/{}: how many ==> {}/{}: how many
+{}/{} or 1-6: face ==> {}/{} or 1-6: face
+{}: bid ==> {}: bid
+: Liar! ==> : Liar!
+: play again ==> : play again
+Play again ==> Play again
+Bid {} ==> Bid {}
+New round: {} dice on the table. ==> New round: {} dice on the table.
+You win the pot: {} gold! ==> You win the pot: {} gold!
+You win {} gold{}. ==> You win {} gold{}.
+(the house keeps {}) ==> (the house keeps {})
+{} wins the pot of {} gold. ==> {} wins the pot of {} gold.
+You are out of dice. You lost {} gold. ==> You are out of dice. You lost {} gold.
+You call ==> You call
+you lose ==> you lose
+You have no dice left. ==> You have no dice left.
+{} is out. ==> {} is out.
+You bid {}. ==> You bid {}.
+Your turn: make the first bid. ==> Your turn: make the first bid.
+{} thinks... ==> {} thinks...
+{} gold in the pot. ==> {} gold in the pot.
+Liar's Dice: {}/{} how many, {}/{} which face, {} to bid, {} to call Liar. ==> Liar's Dice: {}/{} how many, {}/{} which face, {} to bid, {} to call Liar.
+You left the table. Your {} gold stays in the pot. ==> You left the table. Your {} gold stays in the pot.
+Bid more than {}: more dice, or the same number of a higher face. ==> Bid more than {}: more dice, or the same number of a higher face.
+There is no bid to call yet. ==> There is no bid to call yet.
+The keys play again: {}/{}, {}/{} or 1-6, {}, {}. ==> The keys play again: {}/{}, {}/{} or 1-6, {}, {}.
+
+;
+Cashier ==> Cashier
+The house's men have found you. You owe the casino {} gold. ==> The house's men have found you. You owe the casino {} gold.
+The house will hear about this. It will send more men next time. ==> The house will hear about this. It will send more men next time.
+I lend to members of the house only. ==> I lend to members of the house only.
+You owe me {} gold, and it is late. Not one coin more. ==> You owe me {} gold, and it is late. Not one coin more.
+One loan at a time. You owe me {} gold. ==> One loan at a time. You owe me {} gold.
+{} gold, counted. You owe me {} now, and {}% more every week; I want it back within {} days. ==> {} gold, counted. You owe me {} now, and {}% more every week; I want it back within {} days.
+You borrowed {} gold from the house. ==> You borrowed {} gold from the house.
+You owe me nothing. Yet. ==> You owe me nothing. Yet.
+Come back when you have the gold. ==> Come back when you have the gold.
+Paid in full. A pleasure doing business. ==> Paid in full. A pleasure doing business.
+Your debt to the house is paid. ==> Your debt to the house is paid.
+{} gold paid. You still owe me {}. ==> {} gold paid. You still owe me {}.
+You owe the house {} gold{}. ==> You owe the house {} gold{}.
+- overdue ==> - overdue
+The cashier lends members up to {} gold (the page needs Magelight UI). ==> The cashier lends members up to {} gold (the page needs Magelight UI).
+Your debt to the house is overdue: {} gold, {}% more every week. ==> Your debt to the house is overdue: {} gold, {}% more every week.
+The house wants its {} gold within {} day{}. ==> The house wants its {} gold within {} day{}.
+
+;
+Lang ==> Lang
+Language ==> Language
+English ==> English
+{} costs {} gold. You have {}. ==> {} costs {} gold. You have {}.
+Throne ==> Throne
+Axe and Shield ==> Axe and Shield
+Wolf ==> Wolf
+Horn ==> Horn
+Rose ==> Rose
+Goblet ==> Goblet
+Mask ==> Mask
+Dice ==> Dice
+Cards ==> Cards
+Grapes ==> Grapes
+Dragon Coin ==> Dragon Coin
+Eagle Helm ==> Eagle Helm
+Gold Bars ==> Gold Bars
+Sealed Scroll ==> Sealed Scroll
+Silver Ring ==> Silver Ring
+Copper ==> Copper
+Sun Idol ==> Sun Idol
+Moonsugar ==> Moonsugar
+Spice Sack ==> Spice Sack
+Skooma ==> Skooma
+Lantern ==> Lantern
+Desert Rose ==> Desert Rose
+Slot ==> Slot
+A pull here ({} gold) ==> A pull here ({} gold)
+Lever ==> Lever
+a slot jackpot ==> a slot jackpot
+JACKPOT! {}: you win {} gold! ==> JACKPOT! {}: you win {} gold!
+You hit three of a kind at the slots: {} gold. ==> You hit three of a kind at the slots: {} gold.
+the slots ==> the slots
+Big win! {}: you win {} gold! ==> Big win! {}: you win {} gold!
+A big win at the slots: {} gold for you. ==> A big win at the slots: {} gold for you.
+the slots ==> the slots
+the slots ==> the slots
+The Golden Septim ==> The Golden Septim
+Those bets ==> Those bets
+Rotor ==> Rotor
+Ball ==> Ball
+the Wheel of the Divines ==> the Wheel of the Divines
+{} {} ({}). You get {} gold back! ==> {} {} ({}). You get {} gold back!
+That bet ==> That bet
+Wheel ==> Wheel
+Kynareth's Wheel ==> Kynareth's Wheel
+Kynareth's Wheel stops on {}. You win {} gold!{} ==> Kynareth's Wheel stops on {}. You win {} gold!{}
+(Middas: Kynareth pays double!) ==> (Middas: Kynareth pays double!)
+Kynareth's Wheel stops on {}. You bet on {}. ==> Kynareth's Wheel stops on {}. You bet on {}.
+Rooms are for members. The clerk sells memberships. ==> Rooms are for members. The clerk sells memberships.
+A room for the night ==> A room for the night
+Your night in Guest Room {} is over. ==> Your night in Guest Room {} is over.
+Every night: Kynareth's Wheel, the mead slide, the drinking and the sweetroll contests. ==> Every night: Kynareth's Wheel, the mead slide, the drinking and the sweetroll contests.
+Every day: Fight Club fights, the Arena Brawl and the Shooting Hall contests. ==> Every day: Fight Club fights, the Arena Brawl and the Shooting Hall contests.
+{}: the Fist Tournament. {}: the Sword Tournament. ==> {}: the Fist Tournament. {}: the Sword Tournament.
+{}: the Grand Tournament in the Poker Room. ==> {}: the Grand Tournament in the Poker Room.
+The Golden Septim - this week: ==> The Golden Septim - this week:
+Every night on the Pleasure Floor: Kynareth's Wheel, the mead slide ({} gold), the drinking contest ({} gold) and the sweetroll contest ({} gold). ==> Every night on the Pleasure Floor: Kynareth's Wheel, the mead slide ({} gold), the drinking contest ({} gold) and the sweetroll contest ({} gold).
+Fights every day at the Fight Club - win your own fight and the house pays you a purse. Archery, moving target and knife throwing at the Shooting Hall - ask the Range Master. ==> Fights every day at the Fight Club - win your own fight and the house pays you a purse. Archery, moving target and knife throwing at the Shooting Hall - ask the Range Master.
+The Arena (ask the Arena Bookie): the Arena Brawl every day - four fighters, last one standing, you may fight in it. {}: the Fist Tournament, {}: the Sword Tournament - eight fighters each. ==> The Arena (ask the Arena Bookie): the Arena Brawl every day - four fighters, last one standing, you may fight in it. {}: the Fist Tournament, {}: the Sword Tournament - eight fighters each.
+{}: the Grand Tournament - all six Poker Room tables play one Hold'em tournament ({} gold buy-in, {} members and up). ==> {}: the Grand Tournament - all six Poker Room tables play one Hold'em tournament ({} gold buy-in, {} members and up).
+Your membership includes a room of your own in the Guest Quarters. ==> Your membership includes a room of your own in the Guest Quarters.
+Quiet by day, busy from 17:00, full from 22:00. From 03:00 to 08:00 only the VIP table plays. ==> Quiet by day, busy from 17:00, full from 22:00. From 03:00 to 08:00 only the VIP table plays.
+Short of gold? The cashier in the Main Hall lends to members. ==> Short of gold? The cashier in the Main Hall lends to members.
+Members only: the clerk at the reception sells memberships ({}). Every {} gold you bet is a point; points open the higher levels. ==> Members only: the clerk at the reception sells memberships ({}). Every {} gold you bet is a point; points open the higher levels.
+you are a ==> you are a
+you are not a member yet ==> you are not a member yet
+This table is not ready. ==> This table is not ready.
+Texas Hold'em: {} gold buy-in. Sit down on a free chair to play. ==> Texas Hold'em: {} gold buy-in. Sit down on a free chair to play.
+{} gold a game here. Sit down on a free chair to play. ==> {} gold a game here. Sit down on a free chair to play.
+This table opens soon. ==> This table opens soon.
+The croupier is not ready yet. Try the wheel itself. ==> The croupier is not ready yet. Try the wheel itself.
+The wheel is still turning. ==> The wheel is still turning.
+Profile ==> Profile
+the whole tick ==> the whole tick
+Game ==> Game
+Leave the contest? You lose your entry. Press {} again to leave. ==> Leave the contest? You lose your entry. Press {} again to leave.
+data loaded ==> data loaded
+new game ==> new game
+before the load ==> before the load
+after the load ==> after the load
+The Shell Game ==> The Shell Game
+The House Rules book is on the clerk's desk in the reception. ==> The House Rules book is on the clerk's desk in the reception.
+The VIP tournament ==> The VIP tournament
+{} gold buy-in ==> {} gold buy-in
+{} gold a game ==> {} gold a game
+Play ==> Play
+Play ({} gold) ==> Play ({} gold)
+{}. You have {} gold. ==> {}. You have {} gold.
+Gamepad ==> Gamepad
+Gamepad ==> Gamepad
+Cap ==> Cap
+Keys: {} / {} and E (or the keys shown). {}: the mouse again. ==> Keys: {} / {} and E (or the keys shown). {}: the mouse again.
+Leave the table? A game is on - your bet stays with the house. Move again (or {}) to leave. ==> Leave the table? A game is on - your bet stays with the house. Move again (or {}) to leave.
+Leave the table? Move again (or {}) to leave. ==> Leave the table? Move again (or {}) to leave.
+
+;
+Bronze ==> Bronze
+Silver ==> Silver
+Gold ==> Gold
+Platinum ==> Platinum
+tables up to 50, Hold'em 10/20 and 25/50 ==> tables up to 50, Hold'em 10/20 and 25/50
+tables up to 100, Hold'em 50/100 ==> tables up to 100, Hold'em 50/100
+tables up to 200, Hold'em 100/200 and the VIP salon ==> tables up to 200, Hold'em 100/200 and the VIP salon
+every table, the VIP salon's 500 tables and its 250/500 Hold'em ==> every table, the VIP salon's 500 tables and its 250/500 Hold'em
+{}; wheels up to {}; fight bets up to {}; your guest room included ==> {}; wheels up to {}; fight bets up to {}; your guest room included
+Casino Clerk ==> Casino Clerk
+Membership ==> Membership
+({} points) ==> ({} points)
+Gold wagered ==> Gold wagered
+Gold won ==> Gold won
+Biggest win ==> Biggest win
+{} gold{} ==> {} gold{}
+Slot pulls ==> Slot pulls
+{}  (jackpots: {}) ==> {}  (jackpots: {})
+Wheel spins ==> Wheel spins
+Blackjack hands ==> Blackjack hands
+{}  (won: {}) ==> {}  (won: {})
+Hold'em pots won ==> Hold'em pots won
+{}  (biggest: {} chips) ==> {}  (biggest: {} chips)
+Hold'em tournaments won ==> Hold'em tournaments won
+Your fights ==> Your fights
+{} won, {} lost ==> {} won, {} lost
+Fight tournaments won ==> Fight tournaments won
+Arena Brawls won ==> Arena Brawls won
+Contests won ==> Contests won
+Title ==> Title
+{} of {} gold won ==> {} of {} gold won
+Your {} token is in your pack. ==> Your {} token is in your pack.
+You hold the highest membership. ==> You hold the highest membership.
+{} early costs {} gold - or it is yours for free at {} points (you have {}). ==> {} early costs {} gold - or it is yours for free at {} points (you have {}).
+{} membership costs {} gold. ==> {} membership costs {} gold.
+Legend of the Golden Septim ==> Legend of the Golden Septim
+{} gold won at the Golden Septim. The house names you {}! ==> {} gold won at the Golden Septim. The house names you {}!
+The VIP salon's games are for {} members and up. ==> The VIP salon's games are for {} members and up.
+Members only. The clerk at the reception sells a {} membership ({} gold). ==> Members only. The clerk at the reception sells a {} membership ({} gold).
+This is for {} members ({} gold) - you are {}. ==> This is for {} members ({} gold) - you are {}.
+Your ledger: {} gold wagered, {} gold won, biggest win {} gold. ==> Your ledger: {} gold wagered, {} gold won, biggest win {} gold.
+Members only past this door. Talk to the clerk: a {} membership is {} gold. ==> Members only past this door. Talk to the clerk: a {} membership is {} gold.
+The VIP Salon is for {} members and up. The clerk at the reception sells memberships. ==> The VIP Salon is for {} members and up. The clerk at the reception sells memberships.
+No weapons and no magic in the Golden Septim. ==> No weapons and no magic in the Golden Septim.
+
+;
+Lute 1 ==> Lute 1
+Lute 2 ==> Lute 2
+Lute 3 ==> Lute 3
+Lute 4 ==> Lute 4
+Flute: Sarba ==> Flute: Sarba
+Flute: Psalm ==> Flute: Psalm
+Flute: Book of Life ==> Flute: Book of Life
+Flute: Ascents ==> Flute: Ascents
+Flute: Trip ==> Flute: Trip
+Flute: Springhouse ==> Flute: Springhouse
+Drum 1 ==> Drum 1
+Drum 2 ==> Drum 2
+Drum 3 ==> Drum 3
+Minstrels ==> Minstrels
+The band is playing. Enjoy the music! ==> The band is playing. Enjoy the music!
+The musician is playing. Enjoy the music! ==> The musician is playing. Enjoy the music!
+Dancing to the music - no time to talk now. ==> Dancing to the music - no time to talk now.
+
+;
+Archery ==> Archery
+Moving Target ==> Moving Target
+Knife Throwing ==> Knife Throwing
+Hilde Longshot ==> Hilde Longshot
+Varo Quickeye ==> Varo Quickeye
+Tsaren the Patient ==> Tsaren the Patient
+Ulfar Steady-Hand ==> Ulfar Steady-Hand
+Mira Fletcher ==> Mira Fletcher
+Oskar Two-Feathers ==> Oskar Two-Feathers
+Lucan Vell ==> Lucan Vell
+Sela Brightwind ==> Sela Brightwind
+A marksman ==> A marksman
+the Shooting Hall ==> the Shooting Hall
+You win with {} points! The pot: {} gold. ==> You win with {} points! The pot: {} gold.
+Shooting Hall contest ==> Shooting Hall contest
+the Shooting Hall ==> the Shooting Hall
+{} wins with {} points. You: {}. ==> {} wins with {} points. You: {}.
+A new personal best! ==> A new personal best!
+{} - {} points ==> {} - {} points
+Your best: {}. ==> Your best: {}.
+Bullseye! 10 ==> Bullseye! 10
+Miss ==> Miss
+{} ({} of {}) ==> {} ({} of {})
+Bullseye! ==> Bullseye!
+Missed the board ==> Missed the board
+Five knives against {}. Stop the marker in the middle. ==> Five knives against {}. Stop the marker in the middle.
+Five arrows against {}. Shoot from the line{}. ==> Five arrows against {}. Shoot from the line{}.
+at the moving target ==> at the moving target
+at the big round target at the far end - it moves after every arrow ==> at the big round target at the far end - it moves after every arrow
+The Range Master lends you a bow and five arrows for the contest. ==> The Range Master lends you a bow and five arrows for the contest.
+You walked away: the knives left count as misses. ==> You walked away: the knives left count as misses.
+Shoot from the line - that one does not count. ==> Shoot from the line - that one does not count.
+You left the Shooting Hall: the contest is over. ==> You left the Shooting Hall: the contest is over.
+Range Master ==> Range Master
+Your {} contest is on: {} of {} done. ==> Your {} contest is on: {} of {} done.
+{}: you left the contest. ==> {}: you left the contest.
+You leave the contest. The entry stays with the house. ==> You leave the contest. The entry stays with the house.
+You leave the contest. The entry stays with the house. ==> You leave the contest. The entry stays with the house.
+
+;
+holds them ==> holds them
+holds someone else ==> holds someone else
+
+;
+The cups are gone. The game is over. ==> The cups are gone. The game is over.
+Round {}: {} cups. ==> Round {}: {} cups.
+the Shell Game ==> the Shell Game
+{} in a row! You win {} gold. You have {}.{} ==> {} in a row! You win {} gold. You have {}.{}
+A new best run! ==> A new best run!
+Not this one. You lost {} gold. ==> Not this one. You lost {} gold.
+Round ==> Round
+{} ({} cups) ==> {} ({} cups)
+In a row ==> In a row
+Take now ==> Take now
+{} in a row ==> {} in a row
+Your best run ==> Your best run
+{} in a row ==> {} in a row
+the cup ==> the cup
+far left ==> far left
+far right ==> far right
+far left ==> far left
+far right ==> far right
+Your cup ==> Your cup
+Click a cup - or {} / {}: choose ==> Click a cup - or {} / {}: choose
+{}: pick it ==> {}: pick it
+1-{}: a cup from the left ==> 1-{}: a cup from the left
+Watch the cups... ==> Watch the cups...
+{}: go on (a miss loses it) ==> {}: go on (a miss loses it)
+{}: take {} gold ==> {}: take {} gold
+Find the Septim ==> Find the Septim
+Find the Septim ==> Find the Septim
+the Shell Game ==> the Shell Game
+You take {} gold after {} in a row. You have {}.{} ==> You take {} gold after {} in a row. You have {}.{}
+A new best run! ==> A new best run!
+Your best run: {}. ==> Your best run: {}.
+{} gold paid. 3 in a row: your gold back, 5: x2, 7: x4, 10: x10, 15: x25. You may stop at each step. ==> {} gold paid. 3 in a row: your gold back, 5: x2, 7: x4, 10: x10, 15: x25. You may stop at each step.
+Wait until the cups stop. ==> Wait until the cups stop.
+The keys play again: {} / {} and {}, or 1-{}. ==> The keys play again: {} / {} and {}, or 1-{}.
+You left the table. The {} gold stays with the house. ==> You left the table. The {} gold stays with the house.
+The cups could not be laid out. ==> The cups could not be laid out.
+The cups could not be laid out. ==> The cups could not be laid out.
+{} gold paid. 3 in a row: your gold back, 5: x2, 7: x4, 10: x10, 15: x25. You may stop at each step. ==> {} gold paid. 3 in a row: your gold back, 5: x2, 7: x4, 10: x10, 15: x25. You may stop at each step.
+Wait until the cups stop. ==> Wait until the cups stop.
+The cups are gone. The game is over. ==> The cups are gone. The game is over.
+You walked away. The stake stays with the house. ==> You walked away. The stake stays with the house.
+Where is the septim? Click a cup - or {} / {} and {} (or 1-{}). ==> Where is the septim? Click a cup - or {} / {} and {} (or 1-{}).
+{} in a row! Take {} gold ({}), or go on for more ({}). ==> {} in a row! Take {} gold ({}), or go on for more ({}).
+Found it! {} in a row. ==> Found it! {} in a row.
+
+;
+You leave your clothes and weapons in the locker. They wait for you at the door. ==> You leave your clothes and weapons in the locker. They wait for you at the door.
+You take your things back from the locker. ==> You take your things back from the locker.
+An hour later you get up, light as a feather. You are Well Rested. ==> An hour later you get up, light as a feather. You are Well Rested.
+The warm water of the spring soothes you. Dibella blesses you. ==> The warm water of the spring soothes you. Dibella blesses you.
+A massage is {} gold. ==> A massage is {} gold.
+You lie down on the mat. Warm oil, strong hands... ==> You lie down on the mat. Warm oil, strong hands...
+You have no {} gold to offer. ==> You have no {} gold to offer.
+Dibella's Spring ==> Dibella's Spring
+Dibella smiles on you! Gold glints in the water: {} gold. ==> Dibella smiles on you! Gold glints in the water: {} gold.
+The water gives something back: {} gold. ==> The water gives something back: {} gold.
+Your {} gold sinks into the warm water. Dibella listens. ==> Your {} gold sinks into the warm water. Dibella listens.
+
+;
+Voices ==> Voices
+Voices ==> Voices
+Welcome back, {} member. ==> Welcome back, {} member.
+
+;
+Rules ==> Rules
+use strict ==> use strict
+Leave? ==> Leave?
+Keys (K) ==> Keys (K)
+Mouse (K) ==> Mouse (K)
+Sure? ==> Sure?
+click / move again ==> click / move again
+wheel / Up / Down ==> wheel / Up / Down
+: ""}{}${sub ? ==> : ""}{}${sub ?
+Click, or ==> Click, or
+and E. ==> and E.
+: keys ==> : keys
+Look at a button and press E (or click), or the keys shown. ==> Look at a button and press E (or click), or the keys shown.
+and E, or the keys shown. ==> and E, or the keys shown.
+: mouse. ==> : mouse.
+Mouse wheel or Up / Down ==> Mouse wheel or Up / Down
+Sure? ==> Sure?
+Up / Down ==> Up / Down
+Leave? ==> Leave?
+
+;
+Wheel of the Divines ==> Wheel of the Divines
+Pick a stake, then your bets. Each bet takes the stake. Single zero: Akatosh. ==> Pick a stake, then your bets. Each bet takes the stake. Single zero: Akatosh.
+total bet ==> total bet
+Spin ==> Spin
+Wheel of the Divines ==> Wheel of the Divines
+Pick a chip, then put it on your bets (click adds a chip, right click takes one). Single zero: Akatosh.  Keys: 1-5 chip, R/B red/black, O/E odd/even, L/H low/high, D dozen, Backspace undo, C clear, Enter spin. ==> Pick a chip, then put it on your bets (click adds a chip, right click takes one). Single zero: Akatosh.  Keys: 1-5 chip, R/B red/black, O/E odd/even, L/H low/high, D dozen, Backspace undo, C clear, Enter spin.
+Your chip on a symbol - the wheel stops under the clapper. ==> Your chip on a symbol - the wheel stops under the clapper.
+1-5 chip, Left / Right symbol, Enter spin. ==> 1-5 chip, Left / Right symbol, Enter spin.
+mark kc ==> mark kc
+- not enough gold ==> - not enough gold
+Last numbers: ==> Last numbers:
+
+;
+Get closer to 21 than the dealer without going over. Hit takes a card, Stand stops, Double doubles your bet for one last card. The dealer stands on 17; a blackjack pays 3 to 2. ==> Get closer to 21 than the dealer without going over. Hit takes a card, Stand stops, Double doubles your bet for one last card. The dealer stands on 17; a blackjack pays 3 to 2.
+Watch the cup with the septim while the cups are swapped, then pick it. 3 finds in a row give your stake back, 5 pay x2, 7 x4, 10 x10, 15 x25. Take the money at a step or go on - a miss loses it. ==> Watch the cup with the septim while the cups are swapped, then pick it. 3 finds in a row give your stake back, 5 pay x2, 7 x4, 10 x10, 15 x25. Take the money at a step or go on - a miss loses it.
+Throw five dice, then pick the ones to throw again. The better hand wins the round: five of a kind, four of a kind, full house, straight, three of a kind, two pairs, a pair. Win the rounds to take the pot. ==> Throw five dice, then pick the ones to throw again. The better hand wins the round: five of a kind, four of a kind, full house, straight, three of a kind, two pairs, a pair. Win the rounds to take the pot.
+Throw the dice and keep the ones that score: a 1 is 100, a 5 is 50, three of a kind is the face x 100 (three 1s: 1000), straights more. Throw the rest again or bank - a throw with nothing to keep loses the turn's points. ==> Throw the dice and keep the ones that score: a 1 is 100, a 5 is 50, three of a kind is the face x 100 (three 1s: 1000), straights more. Throw the rest again or bank - a throw with nothing to keep loses the turn's points.
+Your dice are hidden under your cup. Bid how many dice of one face are on the whole table (ones are not wild); each bid must be higher. Doubt the last bid? Call Liar! - whoever was wrong loses a die. The last one with dice takes the pot. ==> Your dice are hidden under your cup. Bid how many dice of one face are on the whole table (ones are not wild); each bid must be higher. Doubt the last bid? Call Liar! - whoever was wrong loses a die. The last one with dice takes the pot.
+Pot: {} gold ==> Pot: {} gold
+{} dice on the table ==> {} dice on the table
+Your dice ==> Your dice
+Bid ==> Bid
+by {} ==> by {}
+Your bid ==> Your bid
+On the table: {} &times; {} ==> On the table: {} &times; {}
+first to {} rounds ==> first to {} rounds
+Pot: {} gold ==> Pot: {} gold
+the winner takes it ==> the winner takes it
+first to {} rounds ==> first to {} rounds
+This turn: {} ==> This turn: {}
+to {} ==> to {}
+Picked dice: {} ==> Picked dice: {}
+Picked dice don't score ==> Picked dice don't score
+The house's dice ==> The house's dice
+
+;
+Use keys × ==> Use keys ×
+Click the cup with the septim under it ==> Click the cup with the septim under it
+Use keys × ==> Use keys ×
+Back to the keys (1-6, Enter, B) ==> Back to the keys (1-6, Enter, B)
+play again ==> play again
+Your dice (only you see them) ==> Your dice (only you see them)
+({} dice on the table) ==> ({} dice on the table)
+
+;
+Join ==> Join
+Drink ==> Drink
+Give up ==> Give up
+E, Space or Enter: drink ==> E, Space or Enter: drink
+Q: walk away ==> Q: walk away
+your best: ==> your best:
+Entry ==> Entry
+gold. Drink until only one is left at the table. ==> gold. Drink until only one is left at the table.
+r hdr ==> r hdr
+r you ==> r you
+Drink when the mug is in the green! ==> Drink when the mug is in the green!
+- careful! ==> - careful!
+deg 360deg) ==> deg 360deg)
+Join ( ==> Join (
+E, Space or Enter when the mug is in the green: drink ==> E, Space or Enter when the mug is in the green: drink
+a miss spills it ==> a miss spills it
+Q: give up ==> Q: give up
+E, Space or Enter: join ==> E, Space or Enter: join
+Q: leave ==> Q: leave
+Drink! ==> Drink!
+
+;
+Fight Night ==> Fight Night
+Pick a side, then the money. The house keeps a tenth. Nobody dies in these rings. ==> Pick a side, then the money. The house keeps a tenth. Nobody dies in these rings.
+Put it on ==> Put it on
+Put it on ==> Put it on
+Tournament ==> Tournament
+Fist tournament ==> Fist tournament
+Sword tournament ==> Sword tournament
+Arena Brawl ==> Arena Brawl
+Fight in it ==> Fight in it
+Start the brawl ==> Start the brawl
+on this fight ==> on this fight
+Records ==> Records
+Fight myself ==> Fight myself
+Start the fight ==> Start the fight
+Final ==> Final
+- the bookie takes ==> - the bookie takes
+gold a fight at most ==> gold a fight at most
+Pick ONE side, then the money. A winning bet pays stake x odds (stake included). ==> Pick ONE side, then the money. A winning bet pays stake x odds (stake included).
+Fight: ==> Fight:
+Eight fighters. Bet on the first match, or join ( ==> Eight fighters. Bet on the first match, or join (
+gold). Prizes: ==> gold). Prizes:
+for each losing semi-finalist. ==> for each losing semi-finalist.
+Start the match ==> Start the match
+Start ==> Start
+The Arena ==> The Arena
+Start the fight ==> Start the fight
+Fight Night ==> Fight Night
+Fight in it ( ==> Fight in it (
+Champion of the Pit - fists: ==> Champion of the Pit - fists:
+Your bout. The winner takes the purse. ==> Your bout. The winner takes the purse.
+
+;
+The Golden Septim Gazette ==> The Golden Septim Gazette
+One septim ==> One septim
+This Week ==> This Week
+Events ==> Events
+The Grand Jackpot ==> The Grand Jackpot
+Every slot pull feeds it. One lucky pull takes it all. ==> Every slot pull feeds it. One lucky pull takes it all.
+Overheard ==> Overheard
+E, Q or a click: put the paper down ==> E, Q or a click: put the paper down
+Week ==> Week
+A quiet week at the Golden Septim. The tables wait for their heroes - perhaps you. ==> A quiet week at the Golden Septim. The tables wait for their heroes - perhaps you.
+Ask at the events board in the Main Hall. ==> Ask at the events board in the Main Hall.
+
+;
+Which key does what at the Golden Septim ==> Which key does what at the Golden Septim
+Click a key, then press the new one. Esc keeps the old. E (the game's Activate) is always the main move; 1 to 6 always pick dice, cups and Hold'em moves. ==> Click a key, then press the new one. Esc keeps the old. E (the game's Activate) is always the main move; 1 to 6 always pick dice, cups and Hold'em moves.
+The house's keys ==> The house's keys
+Done ==> Done
+" data-id=" ==> " data-id="
+Press a key... ==> Press a key...
+Press the new key for this - Esc keeps the old. ==> Press the new key for this - Esc keeps the old.
+
+;
+The Moneylender ==> The Moneylender
+Gold now, gold back later. Members only. ==> Gold now, gold back later. Members only.
+Moneylender ==> Moneylender
+He lends to members of the house only. ==> He lends to members of the house only.
+The clerk at the reception sells memberships. ==> The clerk at the reception sells memberships.
+% at once, then ==> % at once, then
+% a week. Due in ==> % a week. Due in
+days; after that ==> days; after that
+% a week, no more loans - and later his men come looking for you. ==> % a week, no more loans - and later his men come looking for you.
+Borrow ==> Borrow
+Overdue: ==> Overdue:
+% more every week, and his men are looking for you. You borrowed ==> % more every week, and his men are looking for you. You borrowed
+You borrowed ==> You borrowed
+Due today ==> Due today
+% a week). ==> % a week).
+Pay ==> Pay
+Pay it all ( ==> Pay it all (
+
+;
+Member ==> Member
+Members only. Each level lets you bet more. ==> Members only. Each level lets you bet more.
+your level: ==> your level:
+Buy ==> Buy
+A room (20) ==> A room (20)
+The Player's Ledger: your record at the Golden Septim ==> The Player's Ledger: your record at the Golden Septim
+All in all, the house owes you ==> All in all, the house owes you
+gold of its own. ==> gold of its own.
+All in all, you have left ==> All in all, you have left
+gold with the house. ==> gold with the house.
+bets up to ==> bets up to
+free at ==> free at
+points, or ==> points, or
+Upgrade early to ==> Upgrade early to
+Buy ==> Buy
+A room ( ==> A room (
+Your room (included) ==> Your room (included)
+Welcome back. Every ==> Welcome back. Every
+gold you bet is a point; at enough points the next level is yours for free, or buy it early. ==> gold you bet is a point; at enough points the next level is yours for free, or buy it early.
+Members only. Without a membership the hall stays closed to you. ==> Members only. Without a membership the hall stays closed to you.
+You hold the title: ==> You hold the title:
+Gold won here: ==> Gold won here:
+for the title " ==> for the title "
+
+;
+Arrows or A S W D when a step reaches the line ==> Arrows or A S W D when a step reaches the line
+Contest ==> Contest
+Slide ==> Slide
+s list (game ==> s list (game
+btn main ==> btn main
+Contests ==> Contests
+Pick a contest: the mead slide on the counter, the drinking contest or the sweetroll contest at the long table. ==> Pick a contest: the mead slide on the counter, the drinking contest or the sweetroll contest at the long table.
+Click a contest (or 1 - ==> Click a contest (or 1 -
+Contest ==> Contest
+seconds on the dance floor: hit the steps when they reach the line (arrows or A S W D). In a row they count more. Best score takes the pot. ==> seconds on the dance floor: hit the steps when they reach the line (arrows or A S W D). In a row they count more. Best score takes the pot.
+gold. 3 slides: Copper 1, Silver 3, Gold 5 - too far and it falls. ==> gold. 3 slides: Copper 1, Silver 3, Gold 5 - too far and it falls.
+gold. 60 s: stop the marker in the green to bite. ==> gold. 60 s: stop the marker in the green to bite.
+of 3 ==> of 3
+p hdr ==> p hdr
+of 3 ==> of 3
+Falls ==> Falls
+Your slide - press E to let the mug go! ==> Your slide - press E to let the mug go!
+Slide ==> Slide
+Bite ==> Bite
+E, Space or Enter: ==> E, Space or Enter:
+Q: give up (the entry is lost) ==> Q: give up (the entry is lost)
+Perfect! ==> Perfect!
+Great! ==> Great!
+Good ==> Good
+in a row ==> in a row
+The end ==> The end
+Your best: ==> Your best:
+Arrows or A S W D when a step reaches the line ==> Arrows or A S W D when a step reaches the line
+Q: give up (the entry is lost) ==> Q: give up (the entry is lost)
+s sweeps 0..1 in 1.1 s; the sweetroll ==> s sweeps 0..1 in 1.1 s; the sweetroll
+
+;
+Pick a contest. Five shots each; the best total takes the pot. ==> Pick a contest. Five shots each; the best total takes the pot.
+Click a contest (or 1 - 3) ==> Click a contest (or 1 - 3)
+A bow and five arrows are lent to you. Shoot from the line at either target. ==> A bow and five arrows are lent to you. Shoot from the line at either target.
+Five arrows at the target sliding along its rail. It moves faster now. ==> Five arrows at the target sliding along its rail. It moves faster now.
+Five knives. Stop the marker in the middle of the bar; the knife lands where you aim. ==> Five knives. Stop the marker in the middle of the bar; the knife lands where you aim.
+- over your limit ==> - over your limit
+Pick a contest. Five shots each against ==> Pick a contest. Five shots each against
+of the house marksmen; the best total takes all the entries (the house keeps ==> of the house marksmen; the best total takes all the entries (the house keeps
+Last time - ==> Last time -
+
+;
+Close &#10005; ==> Close &#10005;
+Left / Right: turn the page ==> Left / Right: turn the page
+Esc or E: close the book ==> Esc or E: close the book
+The doors of the house ==> The doors of the house
+The Golden Septim is a house for members. The clerk at this desk sells the first membership, Bronze, for one hundred gold. ==> The Golden Septim is a house for members. The clerk at this desk sells the first membership, Bronze, for one hundred gold.
+Every ten gold you wager anywhere in the house is a point. At five hundred points Silver is yours, at two thousand five hundred Gold, at ten thousand Platinum - or buy a level early from the clerk. Each raises your bets, and Gold opens the VIP Salon. ==> Every ten gold you wager anywhere in the house is a point. At five hundred points Silver is yours, at two thousand five hundred Gold, at ten thousand Platinum - or buy a level early from the clerk. Each raises your bets, and Gold opens the VIP Salon.
+A room of your own comes with your membership, for good: the Guest Quarters, through the east door of this hall. ==> A room of your own comes with your membership, for good: the Guest Quarters, through the east door of this hall.
+Your standing: ask the clerk. Your record: the Player’s Ledger on this desk. ==> Your standing: ask the clerk. Your record: the Player’s Ledger on this desk.
+House Customs ==> House Customs
+Keep the peace, keep your coin ==> Keep the peace, keep your coin
+No drawn steel and no spells inside. The guards will ask once. Your blade comes out only in your own bout in the ring and at the Shooting Hall. ==> No drawn steel and no spells inside. The guards will ask once. Your blade comes out only in your own bout in the ring and at the Shooting Hall.
+Every table has one bet; it is written on the table. The house pays what it promises, at once. ==> Every table has one bet; it is written on the table. The house pays what it promises, at once.
+One key plays every table: {main} deals, rolls, throws, bids and picks; {leave} twice takes you from any table or contest. ==> One key plays every table: {main} deals, rolls, throws, bids and picks; {leave} twice takes you from any table or contest.
+Closer to twenty-one than the dealer ==> Closer to twenty-one than the dealer
+Cards count their number; Jack, Queen and King count ten; an Ace one or eleven. ==> Cards count their number; Jack, Queen and King count ten; an Ace one or eleven.
+Draw cards until you are happy, but over twenty-one you lose at once. The dealer then draws to seventeen. ==> Draw cards until you are happy, but over twenty-one you lose at once. The dealer then draws to seventeen.
+Twenty-one with your first two cards pays three to two. Double: twice the bet, one card more, no others. ==> Twenty-one with your first two cards pays three to two. Double: twice the bet, one card more, no others.
+hit &nbsp; ==> hit &nbsp;
+stand &nbsp; ==> stand &nbsp;
+Texas Hold’em ==> Texas Hold’em
+The Poker Room ==> The Poker Room
+Two cards for you, face down; five for everyone on the table: the flop, the turn, the river. The best five of your seven win the pot. ==> Two cards for you, face down; five for everyone on the table: the flop, the turn, the river. The best five of your seven win the pot.
+Buy in at a table; the small and big blinds are on its sign. Fold, check or call, raise - or go all in. ==> Buy in at a table; the small and big blinds are on its sign. Fold, check or call, raise - or go all in.
+On its day the Grand Tournament joins all six tables into one. ==> On its day the Grand Tournament joins all six tables into one.
+fold &nbsp; ==> fold &nbsp;
+check / call &nbsp; ==> check / call &nbsp;
+raise &nbsp; ==> raise &nbsp;
+Five dice, one throw more ==> Five dice, one throw more
+You and the house throw five dice each. Then each may throw some of them again, once. ==> You and the house throw five dice each. Then each may throw some of them again, once.
+The best hand takes the round: a pair, two pairs, three of a kind, a low or high straight, a full house, four of a kind, five of a kind. ==> The best hand takes the round: a pair, two pairs, three of a kind, a low or high straight, a full house, four of a kind, five of a kind.
+First to win three rounds takes the pot. ==> First to win three rounds takes the pot.
+Greed is the house’s friend ==> Greed is the house’s friend
+Throw six dice. Ones and fives score, three of a kind scores more, a straight most of all. ==> Throw six dice. Ones and fives score, three of a kind scores more, a straight most of all.
+Keep scoring dice and throw the rest again - or bank your points and pass the dice. A throw with nothing to keep loses the whole turn. ==> Keep scoring dice and throw the rest again - or bank your points and pass the dice. A throw with nothing to keep loses the whole turn.
+First to three thousand wins. ==> First to three thousand wins.
+Liar’s Dice ==> Liar’s Dice
+Every cup hides five dice ==> Every cup hides five dice
+Each player shakes five dice under a cup. Bid how many of one face lie under all the cups: “four fives”. ==> Each player shakes five dice under a cup. Bid how many of one face lie under all the cups: “four fives”.
+The next player bids higher - more dice, or the same number of a higher face - or calls “Liar!”. ==> The next player bids higher - more dice, or the same number of a higher face - or calls “Liar!”.
+The cups come up. Wrong about the lie, you lose a die; right, the bidder does. Ones are not wild. The last with dice wins. ==> The cups come up. Wrong about the lie, you lose a die; right, the bidder does. Ones are not wild. The last with dice wins.
+Where is the septim? ==> Where is the septim?
+A septim goes under one cup; the cups are shuffled. Pick the cup that hides it. ==> A septim goes under one cup; the cups are shuffled. Pick the cup that hides it.
+Guess right again and again: three in a row gives your gold back, five doubles it, seven pays four times, ten pays ten, fifteen pays twenty-five. ==> Guess right again and again: three in a row gives your gold back, five doubles it, seven pays four times, ten pays ten, fifteen pays twenty-five.
+After each right guess, take your winnings - or risk them on one more. ==> After each right guess, take your winnings - or risk them on one more.
+Roulette, by the Nine ==> Roulette, by the Nine
+Lay your chips on the table, then the croupier spins: thirty-seven numbers, red and black, and the zero. ==> Lay your chips on the table, then the croupier spins: thirty-seven numbers, red and black, and the zero.
+One number pays thirty-five to one; two numbers seventeen; three eleven; four eight; six five. ==> One number pays thirty-five to one; two numbers seventeen; three eleven; four eight; six five.
+A dozen or a column pays two to one; red or black, odd or even, low or high pay even money. The zero is the house’s. ==> A dozen or a column pays two to one; red or black, odd or even, low or high pay even money. The zero is the house’s.
+Click the table to lay chips; right click takes one back. Enter spins. ==> Click the table to lay chips; right click takes one back. Enter spins.
+Kynareth’s Wheel ==> Kynareth’s Wheel
+Where will the winds stop? ==> Where will the winds stop?
+Bet on a symbol, then the great wheel turns. If it stops on yours, it pays: ==> Bet on a symbol, then the great wheel turns. If it stops on yours, it pays:
+Septim one to one, Sweetroll two, Mead nine, Crown twelve, Dragon twenty-four - and Kynareth herself forty-nine to one. ==> Septim one to one, Sweetroll two, Mead nine, Crown twelve, Dragon twenty-four - and Kynareth herself forty-nine to one.
+Dwemer Slot Machines ==> Dwemer Slot Machines
+Three Septims pay a thousand ==> Three Septims pay a thousand
+Each machine has one bet, written on its front with its table of wins. Pull the lever and watch the reels. ==> Each machine has one bet, written on its front with its table of wins. Pull the lever and watch the reels.
+Three Septims on the line pay a thousand times the bet. ==> Three Septims on the line pay a thousand times the bet.
+Use a machine to pull its lever. ==> Use a machine to pull its lever.
+The Fight Club ==> The Fight Club
+Fists, wooden swords and shields ==> Fists, wooden swords and shields
+Talk to a bookie to bet on a bout, to fight yourself, or to send your follower in. Win your own bout and the house pays a purse, three times the entry. ==> Talk to a bookie to bet on a bout, to fight yourself, or to send your follower in. Win your own bout and the house pays a purse, three times the entry.
+Three rounds. A man who goes down loses; if none does, the judges give it to the one who dealt more. Some sword bouts are sword and shield: both get the same shield. ==> Three rounds. A man who goes down loses; if none does, the judges give it to the one who dealt more. Some sword bouts are sword and shield: both get the same shield.
+Ring rules: no armour, no magic, no potions, no more health than your man. Your fists hit as your Two-Handed skill, your sword as your One-Handed. Wait for the bell. ==> Ring rules: no armour, no magic, no potions, no more health than your man. Your fists hit as your Two-Handed skill, your sword as your One-Handed. Wait for the bell.
+{bookie} beside a bookie: his board ==> {bookie} beside a bookie: his board
+Under the Arena Bookie’s eye ==> Under the Arena Bookie’s eye
+The Arena Brawl, every day: four fighters, everyone against everyone, the last one standing wins. Bet on one - or step in yourself. ==> The Arena Brawl, every day: four fighters, everyone against everyone, the last one standing wins. Bet on one - or step in yourself.
+Tournaments of eight: fists on Tirdas, swords on Fredas. Win one and you are the Champion of the Pit. ==> Tournaments of eight: fists on Tirdas, swords on Fredas. Win one and you are the Champion of the Pit.
+Ask the Arena Bookie for the day’s card. ==> Ask the Arena Bookie for the day’s card.
+Steady hands win here ==> Steady hands win here
+Ask the Range Master: archery, the moving target or the knives. Pay the entry; the best score takes the pot. ==> Ask the Range Master: archery, the moving target or the knives. Pay the entry; the best score takes the pot.
+Five shots each. The nearer the middle, the more it counts. ==> Five shots each. The nearer the middle, the more it counts.
+The Mead Slide ==> The Mead Slide
+The Pleasure Floor bar ==> The Pleasure Floor bar
+Slide a mug of mead down the bar. Stop the marker and the mug goes as far as you pushed it. ==> Slide a mug of mead down the bar. Stop the marker and the mug goes as far as you pushed it.
+The gold zone at the far end counts most. Too hard and it flies off the end - nothing. Three slides each; the best total takes the pot. ==> The gold zone at the far end counts most. Too hard and it flies off the end - nothing. Three slides each; the best total takes the pot.
+The Drinking Contest ==> The Drinking Contest
+Last one on the bench ==> Last one on the bench
+Every round, everyone still in drinks a mug. Your head swims more with every one. ==> Every round, everyone still in drinks a mug. Your head swims more with every one.
+The last drinker still sitting takes the pot. Some wake up in their room hours later. ==> The last drinker still sitting takes the pot. Some wake up in their room hours later.
+The Sweetroll Contest ==> The Sweetroll Contest
+A plate of sweetrolls for everyone and the clock running. Bite fast - but too fast and you choke, and lose two seconds. ==> A plate of sweetrolls for everyone and the clock running. Bite fast - but too fast and you choke, and lose two seconds.
+Most sweetrolls when the time runs out takes the pot. ==> Most sweetrolls when the time runs out takes the pot.
+The Dance Contest ==> The Dance Contest
+Ask the Dance Master ==> Ask the Dance Master
+The steps come to the line with the music. Hit each one as it reaches the ring. ==> The steps come to the line with the music. Hit each one as it reaches the ring.
+Many in a row count more. Miss and the streak is gone. The best score when the music stops takes the pot. ==> Many in a row count more. Miss and the streak is gone. The best score when the music stops takes the pot.
+Dibella’s Spring ==> Dibella’s Spring
+Through the west door, third floor ==> Through the west door, third floor
+Bathe in the warm water for Dibella’s blessing, take a massage, or leave her a coin. ==> Bathe in the warm water for Dibella’s blessing, take a massage, or leave her a coin.
+Your clothes and weapons wait in the locker while you are in the spring; you get them back at the door. ==> Your clothes and weapons wait in the locker while you are in the spring; you get them back at the door.
+Gold and Credit ==> Gold and Credit
+The cashier in the Main Hall ==> The cashier in the Main Hall
+Short of gold? The cashier lends to members: up to 500 gold for Bronze, more for the higher levels. One loan at a time. ==> Short of gold? The cashier lends to members: up to 500 gold for Bronze, more for the higher levels. One loan at a time.
+The house adds a fifth at once, and a fifth more each week; it is due in fourteen days. The house does not forget a debt. ==> The house adds a fifth at once, and a fifth more each week; it is due in fourteen days. The house does not forget a debt.
+Glory ==> Glory
+The Gazette ==> The Gazette
+The Gazette at its stand by the entrance tells the week: who won, who fell, what is on. ==> The Gazette at its stand by the entrance tells the week: who won, who fell, what is on.
+Win a contest or a tournament and the Gazette prints your name for the whole house to read. ==> Win a contest or a tournament and the Gazette prints your name for the whole house to read.
+Contents ==> Contents
+The House Rules ==> The House Rules
+of the Golden Septim ==> of the Golden Septim
+Welcome, friend. The house plays fair, and expects the same of you. Read before you play. ==> Welcome, friend. The house plays fair, and expects the same of you. Read before you play.
+The house wishes you luck. ==> The house wishes you luck.
+It rarely needs any. ==> It rarely needs any.
+
+;
+Knife 1 of 5 ==> Knife 1 of 5
+Attack (left click) or E throws - when the line is in the middle ==> Attack (left click) or E throws - when the line is in the middle
+leave the hall to quit ==> leave the hall to quit
+Knife ==> Knife
+

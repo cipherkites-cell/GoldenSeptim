@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- 0.1.36b (his art v6): the announcer - every casino message as a banner at the top of the screen, in the look of the
+     place you are in (gold / arena / rose); the big war banner (+ the knockout splash) for the fight calls.
+     window.gsToast({t, th, s}) / window.gsBig({t, s, ko, th}). A HUD: no input. -->
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Palatino Linotype", Georgia, serif; }
+/* 0.1.38 (his note: text over the medallions, 4-10 banners at once, over the UI): ONE banner at a time, the text kept
+   between the ornaments of each banner (and made smaller to fit), at most 2 waiting (older ones are dropped), no repeats */
+#stack { position: absolute; top: 3.2vh; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; }
+#stack.low { top: auto; bottom: 14vh; }
+.toast { position: relative; width: 62rem; height: 9.7rem; background: center / 100% 100% no-repeat;
+  opacity: 0; transform: translateY(-1.4rem); transition: opacity 0.35s ease, transform 0.35s ease; filter: drop-shadow(0 0.3rem 0.6rem rgba(0,0,0,0.7)); }
+#stack.low .toast { width: 52rem; height: 8.1rem; }
+.toast.in { opacity: 1; transform: none; }
+.toast .tx { position: absolute; top: 17%; bottom: 23%; display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: 1.3rem; line-height: 1.18; font-weight: 600; overflow: hidden; }
+.toast.gold .tx  { left: 34.5%; right: 34.5%; }
+.toast.rose .tx  { left: 36.5%; right: 36.5%; top: 21%; bottom: 26%; }
+.toast.arena .tx { left: 16%; right: 16%; }
+.toast.gold  { background-image: url(img/toast_gold.png); }  .toast.gold .tx  { color: #fbe9b6; text-shadow: 0 0.1rem 0.3rem #2a0606, 0 0 0.6rem rgba(0,0,0,0.6); }
+.toast.arena { background-image: url(img/toast_arena.png); } .toast.arena .tx { color: #f3e3c3; text-shadow: 0 0.1rem 0.3rem #000, 0 0 0.6rem rgba(0,0,0,0.7); }
+.toast.rose  { background-image: url(img/toast_rose.png); }  .toast.rose .tx  { color: #fff3ea; text-shadow: 0 0.1rem 0.25rem #5a1424, 0 0 0.5rem rgba(90,20,36,0.8); }
+#big { position: absolute; left: 50%; top: 41vh; width: 64rem; height: 16rem; margin-left: -32rem; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: url(img/toast_big_arena.png) center / 100% 100% no-repeat; opacity: 0; transform: scale(0.7); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(.2,1.6,.4,1);
+  filter: drop-shadow(0 0.5rem 1rem rgba(0,0,0,0.8)); }
+#big.in { opacity: 1; transform: scale(1); }
+#big .t { font-size: 3.9rem; letter-spacing: 0.45rem; text-transform: uppercase; color: #ffe8a8; text-shadow: 0 0.2rem 0.4rem #2a0000, 0 0 1.2rem rgba(0,0,0,0.8); margin-top: -0.4rem; }
+#big .s { font-size: 1.6rem; color: #fff1d6; text-shadow: 0 0.15rem 0.3rem #000; margin-top: 0.1rem; min-height: 1.9rem; }
+#ko { position: absolute; left: 50%; top: 32vh; width: 30rem; height: 30rem; margin-left: -15rem; background: url(img/splash_ko.png) center / contain no-repeat;
+  opacity: 0; transform: scale(0.4) rotate(-12deg); transition: opacity 0.25s ease, transform 0.4s cubic-bezier(.2,1.8,.4,1); }
+#ko.in { opacity: 0.95; transform: scale(1) rotate(0); }
+</style></head>
+<body>
+<div id="ko"></div>
+<div id="big"><div class="t"></div><div class="s"></div></div>
+<div id="stack"></div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cur = null, curText = '', queue = [], WAIT = 2;
+  function fit(tx) {   // shrink the text until it fits between the ornaments
+    var f = 1.3; tx.style.fontSize = f + 'rem';
+    while (f > 0.8 && (tx.scrollHeight > tx.clientHeight + 1 || tx.scrollWidth > tx.clientWidth + 1)) { f -= 0.05; tx.style.fontSize = f.toFixed(2) + 'rem'; }
+  }
+  function next() {
+    cur = null; curText = '';
+    var now = Date.now();
+    while (queue.length && now - queue[0].at > 7000) queue.shift();   // too old by now
+    if (queue.length) place(queue.shift());
+  }
+  function place(d) {
+    var el = document.createElement('div'); el.className = 'toast ' + (d.th || 'gold');
+    var tx = document.createElement('div'); tx.className = 'tx'; tx.textContent = d.t || ''; el.appendChild(tx);
+    $('stack').innerHTML = ''; $('stack').appendChild(el); cur = el; curText = d.t || '';
+    fit(tx);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('in'); }); });
+    var secs = Math.min(6.5, (+d.s || 3.5) + (d.t || '').length * 0.02);
+    if (queue.length) secs = Math.min(secs, 3.0);   // others wait: shorter
+    setTimeout(function () {
+      el.classList.remove('in');
+      setTimeout(function () { if (el.parentNode) el.remove(); next(); }, 380);
+    }, secs * 1000);
+  }
+  window.gsToast = function (d) {
+    if (typeof d === 'string') d = JSON.parse(d);
+    $('stack').classList.toggle('low', !!d.low);   // (a fight: the banner goes lower, under the war banner)
+    var t = d.t || ''; if (!t) return;
+    if (t === curText) return;                                       // no repeats
+    for (var i = 0; i < queue.length; ++i) if (queue[i].t === t) return;
+    d.at = Date.now();
+    if (!cur) { place(d); return; }
+    queue.push(d); while (queue.length > WAIT) queue.shift();      // at most 2 wait: the oldest goes
+  };
+  window.gsToastClear = function () { queue = []; if (cur) { cur.remove(); } cur = null; curText = ''; };
+  var bigTimer = 0;
+  window.gsBig = function (d) {
+    if (typeof d === 'string') d = JSON.parse(d);
+    var b = $('big'); b.querySelector('.t').textContent = d.t || ''; b.querySelector('.s').textContent = d.s || '';
+    b.classList.remove('in'); $('ko').classList.remove('in');
+    void b.offsetWidth;
+    b.classList.add('in'); if (d.ko) $('ko').classList.add('in');
+    clearTimeout(bigTimer);
+    bigTimer = setTimeout(function () { b.classList.remove('in'); $('ko').classList.remove('in'); }, d.ko ? 3200 : 2400);
+  };
+})();
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+</body></html>

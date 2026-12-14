@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* The Golden Septim - the bet page (Magelight UI, with the mouse; the game waits while it is open).
+   Two modes: the Wheel of the Divines (roulette) and Kynareth's Wheel. Same look as Cloud District Hold'em's settings:
+   dark fading bands, thin light lines, plain light text. */
+html { font-size: calc(100vh / 74); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: 'Futura Condensed', 'Futura', 'Segoe UI', 'Arial Narrow', Arial, sans-serif; color: #e9e6df; user-select: none; text-shadow: 0 0 0.25rem #000; }
+#dim { position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
+#box { position: absolute; left: 50%; top: 9vh; width: 76rem; margin-left: -38rem;
+  background: url(img/felt_green.jpg) center / 32rem; padding: 1rem 3rem 1.2rem; box-sizing: border-box;
+  border: 1.1rem solid transparent; border-image: url(img/panel_oak.jpg) 60 round; border-radius: 0.6rem;
+  box-shadow: 0 0.4rem 1.6rem rgba(0,0,0,0.85), inset 0 0 3rem rgba(0,0,0,0.55); }   /* 0.1.35b (his wish): the real table - felt, oak rim */
+.line { height: 0.1rem; margin: 0.5rem 0; background: linear-gradient(to right, rgba(230,226,216,0), rgba(230,226,216,0.75) 20%, rgba(230,226,216,0.75) 80%, rgba(230,226,216,0)); }
+h1 { font-weight: normal; font-size: 1.9rem; letter-spacing: 0.5rem; text-transform: uppercase; text-align: center; margin: 0.3rem 0 0.2rem; color: #fff; }
+.sub { text-align: center; color: #a8a39a; font-size: 1rem; }
+/* 0.1.42 (his pick): the last numbers of the wheel, newest on the left */
+#last { display: flex; justify-content: center; align-items: center; gap: 0.35rem; margin: 0.45rem 0 0.1rem; font-size: 1rem; color: #a8a39a; }
+#last .n { width: 2.2rem; height: 2.2rem; line-height: 2.2rem; border-radius: 50%; text-align: center; color: #fff; font-size: 1.1rem; border: 0.1rem solid rgba(233,230,223,0.45); }
+#last .n.red { background: rgba(150,30,25,0.85); } #last .n.black { background: rgba(20,20,20,0.9); } #last .n.green { background: rgba(30,110,50,0.9); }
+#last .n.new { width: 2.7rem; height: 2.7rem; line-height: 2.7rem; font-size: 1.35rem; border-color: #f1d27a; }
+#last.hide { display: none; }
+#chips { display: flex; justify-content: center; gap: 0.8rem; margin: 0.6rem 0; }
+.chip { width: 4.2rem; text-align: center; cursor: pointer; opacity: 0.55; font-size: 1rem; }
+.chip img { width: 3.4rem; height: 3.4rem; display: block; margin: 0 auto 0.2rem; }
+.chip.on, .chip:hover { opacity: 1; }
+.chip.on { color: #f1d27a; }
+#grid { display: grid; grid-template-columns: 3.6rem repeat(12, 1fr); gap: 0.25rem; margin: 0.6rem 0; }
+.cell { height: 2.7rem; line-height: 2.7rem; text-align: center; font-size: 1.25rem; cursor: pointer; border: 0.1rem solid rgba(233,230,223,0.35); border-radius: 0.2rem; }
+.cell.red { background: rgba(150,30,25,0.65); }
+.cell.black { background: rgba(20,20,20,0.8); }
+.cell.green { background: rgba(30,110,50,0.7); grid-row: span 3; height: auto; line-height: 8.6rem; }
+.cell:hover { border-color: #fff; }
+.cell.on { border-color: #f1d27a; box-shadow: 0 0 0.6rem #f1d27a inset; color: #f1d27a; }
+.cell { position: relative; }
+/* a placed bet: a chip with its amount on the cell (his request) */
+.mark { position: absolute; right: 0.15rem; top: 50%; margin-top: -1.05rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; line-height: 2.1rem;
+  font-size: 0.95rem; font-weight: bold; color: #1b140c; text-shadow: none; text-align: center; pointer-events: none;
+  background: radial-gradient(circle, #f6dc8c 0 52%, #9a7430 54% 62%, #f1d27a 64% 100%); box-shadow: 0 0.1rem 0.3rem #000; }
+#grid .mark { width: 1.75rem; height: 1.75rem; line-height: 1.75rem; font-size: 0.78rem; top: -0.55rem; right: -0.5rem; margin-top: 0; z-index: 2; }
+#grid .cell.green .mark { right: 50%; margin-right: -0.88rem; top: 72%; }
+.mark.c1 { background: radial-gradient(circle, #d8cfbd 0 52%, #6a6255 54% 62%, #b8ae9c 64% 100%); }   /* 1.01 (his wish): calmer, Skyrim-like chip colours */
+.mark.c5 { background: radial-gradient(circle, #c99a8c 0 52%, #5e2a22 54% 62%, #8e4a3e 64% 100%); }
+.mark.c10 { background: radial-gradient(circle, #a9b4b8 0 52%, #2e3d44 54% 62%, #5c6e76 64% 100%); }
+.mark.c50 { background: radial-gradient(circle, #a8b894 0 52%, #34452a 54% 62%, #627452 64% 100%); }
+/* 0.1.35b: the board is the table's own layout (img/roulette_layout.jpg, from Roulette\\Layout_d.dds); clear click areas over it */
+#board { position: relative; width: 100%; aspect-ratio: 1600 / 660; margin: 0.4rem 0; background: url(img/roulette_layout.jpg) center / 100% 100% no-repeat;
+  border-radius: 0.3rem; box-shadow: 0 0 0.6rem rgba(0,0,0,0.6); }
+#board .cell { position: absolute; height: auto; line-height: normal; border: 0.15rem solid transparent; border-radius: 0.15rem; background: transparent !important;
+  color: transparent; font-size: 0; }
+#board .cell:hover { border-color: rgba(246,216,140,0.9); box-shadow: 0 0 0.8rem rgba(246,216,140,0.5) inset; }
+#board .cell.on { border-color: #f1d27a; box-shadow: 0 0 0.9rem #f1d27a inset; }
+#board .mark { width: 1.8rem; height: 1.8rem; line-height: 1.8rem; top: -0.5rem; right: -0.45rem; margin: 0; font-size: 0.78rem; z-index: 2; }   /* on the cell's corner: the number stays readable */
+#outside { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.25rem; }
+#outside .cell { font-size: 1.05rem; letter-spacing: 0.1rem; text-transform: uppercase; }
+#wheel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.8rem 0; }
+.sym { display: flex; align-items: center; gap: 1rem; padding: 0.5rem 0.8rem; cursor: pointer; border: 0.1rem solid rgba(233,230,223,0.35); border-radius: 0.25rem; }
+.sym img { width: 3.4rem; height: 3.4rem; }
+.sym .n { font-size: 1.3rem; }
+.sym .h { font-size: 0.95rem; color: #a8a39a; }
+.sym:hover { border-color: #fff; }
+.sym.on { border-color: #f1d27a; box-shadow: 0 0 0.6rem #f1d27a inset; }
+/* 0.1.35b (his wish: Kynareth's Wheel "simple and immersive"): the wheel itself turning slowly on an oak board, six round
+   tokens to bet on - your chip lies on the chosen one */
+body.kyn #box { width: 64rem; margin-left: -32rem; background: linear-gradient(rgba(22,14,8,0.62), rgba(22,14,8,0.62)), url(img/panel_oak.jpg) center / cover; }
+body.kyn .line { display: none; }
+#kwrap { display: flex; align-items: center; gap: 2.4rem; margin: 0.6rem 0 0.4rem; }
+#kdisc { position: relative; flex: none; width: 21rem; height: 21rem; }
+#kdisc img { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0.3rem 1.4rem rgba(0,0,0,0.8); animation: kspin 90s linear infinite; }
+@keyframes kspin { to { transform: rotate(360deg); } }
+#clapper { position: absolute; left: 50%; top: -0.9rem; width: 0; height: 0; margin-left: -0.8rem; border-left: 0.8rem solid transparent;
+  border-right: 0.8rem solid transparent; border-top: 2rem solid #c9a44a; filter: drop-shadow(0 0.15rem 0.2rem #000); }
+body.kyn #wheel { flex: 1; grid-template-columns: repeat(3, 1fr); gap: 1.2rem 0.8rem; margin: 0; }
+body.kyn .sym { position: relative; flex-direction: column; gap: 0.35rem; padding: 0.4rem 0.2rem; border: 0; text-align: center; }
+body.kyn .sym img { width: 5.2rem; height: 5.2rem; padding: 0.55rem; box-sizing: border-box; border-radius: 50%;
+  background: radial-gradient(circle, #3a3126 0 60%, #1f1a14 100%); border: 0.22rem solid #9a7430; box-shadow: 0 0.2rem 0.6rem rgba(0,0,0,0.7); transition: transform 0.12s; }
+body.kyn .sym:hover img { transform: scale(1.06); border-color: #d8b25a; }
+body.kyn .sym.on img { border-color: #f6d88c; box-shadow: 0 0 1.1rem 0.25rem rgba(246,216,140,0.65); transform: scale(1.08); }
+body.kyn .sym.on { box-shadow: none; }
+body.kyn .sym .n { font-size: 1.25rem; color: #f3e3c3; }
+body.kyn .sym.on .n { color: #f6d88c; }
+body.kyn .sym .h { font-size: 0.95rem; color: #c9b48a; }
+body.kyn .sym .kc { position: absolute; top: 0.2rem; left: 50%; margin-left: 1.3rem; display: none; }
+body.kyn .sym.on .kc { display: block; }
+#foot { display: flex; align-items: center; justify-content: space-between; margin-top: 0.8rem; font-size: 1.2rem; }
+.btn { padding: 0.35rem 1.6rem; font-size: 1.3rem; letter-spacing: 0.2rem; text-transform: uppercase; cursor: pointer; border: 0.12rem solid rgba(233,230,223,0.6); border-radius: 0.25rem; }
+.btn:hover { background: rgba(233,230,223,0.2); color: #fff; }
+.btn.off { opacity: 0.35; pointer-events: none; }
+#msg { color: #e2a35a; }
+.hide { display: none !important; }
+</style>
+</head>
+<body data-fx="fade candle">
+<div id="dim"></div>
+<div id="box">
+  <h1 id="title">Wheel of the Divines</h1>
+  <div class="sub" id="sub">Pick a stake, then your bets. Each bet takes the stake. Single zero: Akatosh.</div>
+  <div id="last" class="hide"></div>
+  <div class="line"></div>
+  <div id="chips"></div>
+  <div id="roulette">
+    <div id="board"></div>
+  </div>
+  <div id="kynareth" class="hide"><div id="kwrap"><div id="kdisc"><img src="img/kwheel_disc.png" onerror="this.style.visibility='hidden'"><div id="clapper"></div></div><div id="wheel"></div></div></div>
+  <div class="line"></div>
+  <div id="foot">
+    <div><span id="gold">0</span> gold &nbsp;·&nbsp; total bet <span id="total">0</span> <span id="msg"></span></div>
+    <div><span class="btn" id="close">Leave</span> &nbsp; <span class="btn" id="spin">Spin</span></div>
+  </div>
+</div>
+<script>
+(function () {
+  var RED = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+  var CHIPS = [5, 10, 50, 100, 500];                         // his chips (keys 1-5); 1.04: 5-500 (were 1-100) - the bets are higher
+  var SYMS = [['Septim','septim',1],['Sweetroll','sweetroll',2],['Mead','mead',9],['Crown','crown',12],['Dragon','dragon',24],['Kynareth','divine_kynareth',49]];
+  var st = { mode: 'roulette', gold: 0, stake: 10, max: 500, bets: {}, sym: 0 };
+  function $(id) { return document.getElementById(id); }
+  function send(s) { if (window.gsBet) window.gsBet(s); }
+  function cell(txt, cls, key) {
+    var d = document.createElement('div'); d.className = 'cell ' + (cls || ''); d.textContent = txt;
+    d.onclick = function () { add(key); draw(); };                     // click: put the chosen chip on it
+    d.oncontextmenu = function (e) { e.preventDefault(); take(key); draw(); };   // right click: take one chip back
+    d.dataset.key = key; return d;
+  }
+  function build() {
+    var c = $('chips');
+    CHIPS.forEach(function (v) {
+      var d = document.createElement('div'); d.className = 'chip'; d.dataset.v = v;
+      d.innerHTML = '<img src="img/chip_' + v + '.png" onerror="this.style.visibility=\'hidden\'">' + v;
+      d.onclick = function () { st.stake = v; draw(); }; c.appendChild(d);
+    });
+    var b = $('board');
+    function zone(key, x0, y0, x1, y1) {
+      var d = cell('', '', key);
+      d.style.left = ((x0 - 80) / 1890 * 100) + '%'; d.style.top = ((y0 - 120) / 780 * 100) + '%';   // 1.04: his new felt (crop 80..1970, 120..900)
+      d.style.width = ((x1 - x0) / 1890 * 100) + '%'; d.style.height = ((y1 - y0) / 780 * 100) + '%';
+      d.title = key; b.appendChild(d);
+    }
+    var ROWY = [[136, 300], [300, 465], [465, 630]];        // the rows: 3,6,..36 / 2,5,..35 / 1,4,..34 (1.04: his felt v9)
+    zone('num:0', 91, 136, 210, 630);
+    for (var row = 0; row < 3; row++) {
+      for (var col = 0; col < 12; col++) {
+        var x0 = 210 + col * 136;
+        zone('num:' + (col * 3 + (3 - row)), x0, ROWY[row][0], x0 + 136, ROWY[row][1]);
+      }
+      zone('column:' + (3 - row), 1842, ROWY[row][0], 1959, ROWY[row][1]);   // 2 to 1: the top row is column 3
+    }
+    [['dozen:1', 210, 754], ['dozen:2', 754, 1298], ['dozen:3', 1298, 1842]].forEach(function (z) { zone(z[0], z[1], 630, z[2], 758); });
+    [['low', 210, 482], ['even', 482, 754], ['red', 754, 1026], ['black', 1026, 1298], ['odd', 1298, 1570], ['high', 1570, 1842]]
+      .forEach(function (z) { zone(z[0], z[1], 758, z[2], 885); });
+    var w = $('wheel');
+    SYMS.forEach(function (s, i) {
+      var d = document.createElement('div'); d.className = 'sym'; d.dataset.i = i;
+      d.innerHTML = '<img src="img/' + s[1] + '.png" onerror="this.style.visibility=\'hidden\'"><div><div class="n">' + s[0] +
+        '</div><div class="h">pays ' + s[2] + ' to 1</div></div><div class="mark kc"></div>';
+      d.onclick = function () { st.sym = i; draw(); }; w.appendChild(d);
+    });
+    $('spin').onclick = function () {
+      if (st.mode === 'kynareth') send('kynareth;' + st.stake + ';' + st.sym);
+      else { var k = Object.keys(st.bets); if (!k.length || total() > st.gold) return;
+             send('roulette;' + st.stake + ';' + k.map(function (b) { return b + '=' + st.bets[b]; }).join(',')); }
+    };
+    $('close').onclick = function () { send('close'); };
+  }
+  var hist = [];                                            // the chips in the order they went down (Backspace)
+  function add(key) {
+    var now = st.bets[key] || 0, v = Math.min(st.stake, st.max - now);
+    if (v <= 0) return;
+    st.bets[key] = now + v; hist.push([key, v]);
+  }
+  function take(key) {
+    if (!st.bets[key]) return;
+    st.bets[key] = Math.max(0, st.bets[key] - st.stake); if (!st.bets[key]) delete st.bets[key];
+  }
+  function undo() { var h = hist.pop(); if (!h) return; st.bets[h[0]] = (st.bets[h[0]] || 0) - h[1]; if (st.bets[h[0]] <= 0) delete st.bets[h[0]]; }
+  function chipClass(a) { return a >= 100 ? '' : a >= 50 ? 'c50' : a >= 10 ? 'c10' : a >= 5 ? 'c5' : 'c1'; }
+  function total() {
+    if (st.mode === 'kynareth') return st.stake;
+    var t = 0; for (var k in st.bets) t += st.bets[k]; return t;
+  }
+  function draw() {
+    var rl = st.mode === 'roulette';
+    $('title').textContent = rl ? 'Wheel of the Divines' : "Kynareth's Wheel";
+    $('sub').textContent = rl ? 'Pick a chip, then put it on your bets (click adds a chip, right click takes one). Single zero: Akatosh.  Keys: 1-5 chip, R/B red/black, O/E odd/even, L/H low/high, D dozen, Backspace undo, C clear, Enter spin.'
+                              : 'Your chip on a symbol - the wheel stops under the clapper.   1-5 chip, Left / Right symbol, Enter spin.';
+    $('roulette').classList.toggle('hide', !rl); $('kynareth').classList.toggle('hide', rl);
+    document.body.classList.toggle('kyn', !rl);
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (d) {
+      var v = +d.dataset.v; d.classList.toggle('on', v === st.stake); d.classList.toggle('hide', v > st.max);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.cell'), function (d) {
+      var a = st.bets[d.dataset.key] || 0, m = d.querySelector('.mark');
+      d.classList.toggle('on', a > 0);
+      if (a > 0) { if (!m) { m = document.createElement('div'); d.appendChild(m); } m.className = 'mark ' + chipClass(a); m.textContent = a; }
+      else if (m) m.remove();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.sym'), function (d) {
+      d.classList.toggle('on', +d.dataset.i === st.sym);
+      var m = d.querySelector('.kc'); if (m) { m.className = 'mark kc ' + chipClass(st.stake); m.textContent = st.stake; }   // your chip on it
+    });
+    var t = total();
+    $('gold').textContent = st.gold; $('total').textContent = t;
+    var short = t > st.gold, none = rl && t === 0;
+    $('msg').textContent = short ? '- not enough gold' : '';
+    $('spin').classList.toggle('off', short || none);
+  }
+  var REDS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+  function drawLast(list) {   // 0.1.42
+    var box = $('last'); box.innerHTML = '';
+    box.classList.toggle('hide', st.mode !== 'roulette' || !list || !list.length);
+    if (st.mode !== 'roulette' || !list) return;
+    var t = document.createElement('span'); t.textContent = 'Last numbers:'; t.style.marginRight = '0.4rem'; box.appendChild(t);
+    list.forEach(function (n, i) {
+      var d = document.createElement('span');
+      d.className = 'n ' + (n === 0 ? 'green' : REDS.indexOf(n) >= 0 ? 'red' : 'black') + (i === 0 ? ' new' : '');
+      d.textContent = n; box.appendChild(d);
+    });
+  }
+  window.gsOpen = function (mode, gold, stake, max, last) {
+    st.mode = mode; st.gold = gold; st.max = max || 500; st.bets = {}; hist = [];
+    drawLast(last);
+    st.stake = CHIPS.indexOf(stake) >= 0 ? stake : 10;
+    draw();
+  };
+  // keys (also without the mouse): Enter spins; 1-5 pick a chip; roulette (each press adds the chip): R red, B black,
+  // O odd, E even, L 1-18, H 19-36, D 1st/2nd/3rd dozen in turn, Backspace undo, C clears; Kynareth: Left/Right symbol
+  var dozenNext = 1;
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase();
+    if (k === 'enter') { $('spin').onclick(); return; }
+    if (k >= '1' && k <= '5') { var v = CHIPS[+k - 1]; if (v <= st.max) st.stake = v; draw(); return; }
+    if (st.mode === 'kynareth') {
+      if (k === 'arrowleft') st.sym = (st.sym + 5) % 6;
+      if (k === 'arrowright') st.sym = (st.sym + 1) % 6;
+      draw(); return;
+    }
+    var map = { r: 'red', b: 'black', o: 'odd', e: 'even', l: 'low', h: 'high' };
+    if (map[k]) add(map[k]);                                // each press puts the chosen chip there
+    else if (k === 'd') { add('dozen:' + dozenNext); dozenNext = dozenNext % 3 + 1; }
+    else if (k === 'backspace') undo();
+    else if (k === 'c') { st.bets = {}; hist = []; }
+    draw();
+  });
+  build(); draw();
+})();
+</script>
+<script>
+/* 0.1.38 (his note: no sound on the buttons): a click on anything pressable (a pointer cursor, not greyed out) - the DLL plays the game's menu click */
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !window.gsClick) return;
+  for (var el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (el.classList && (el.classList.contains('off') || el.classList.contains('locked'))) return;
+    if (getComputedStyle(el).cursor === 'pointer') { window.gsClick('c'); return; }
+  }
+}, true);
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- The Golden Septim - the House Rules (0.1.36c, his wish: "the book should show the rules for each game, one per page,
+     with its symbol - simple and informative, immersive and role friendly"). An open book: one game a page, two pages a
+     spread. The DLL calls gsRules({keys:{leave:{n:"L"},...}}) as it opens (the keys as he set them on Key Settings
+     board); a page word in braces, {leave}, shows that key. Left / Right (or A / D, or a click on a page's corner) turn
+     the pages, Escape / Q / Backspace / E close the book (gsRulesMsg("close")). -->
+<style>
+/* 1.01 (his wish: a more fitting book font): IM FELL English (SIL Open Font License, fonts/OFL.txt) */
+@font-face { font-family: 'Fell'; src: url(fonts/FellEnglish.woff2) format('woff2'); font-style: normal; }
+@font-face { font-family: 'Fell'; src: url(fonts/FellEnglish-Italic.woff2) format('woff2'); font-style: italic; }
+@font-face { font-family: 'FellSC'; src: url(fonts/FellEnglishSC.woff2) format('woff2'); }
+/* 1.01: EB Garamond (SIL Open Font License) for the letters IM FELL does not have - Cyrillic, Greek, more Latin (translations) */
+@font-face { font-family: 'Garamond'; src: url(fonts/Garamond-cyrillic-normal.woff2) format('woff2'); font-style: normal; unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Garamond'; src: url(fonts/Garamond-cyrillic-italic.woff2) format('woff2'); font-style: italic; unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Garamond'; src: url(fonts/Garamond-cyrillic-ext-normal.woff2) format('woff2'); font-style: normal; unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Garamond'; src: url(fonts/Garamond-cyrillic-ext-italic.woff2) format('woff2'); font-style: italic; unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Garamond'; src: url(fonts/Garamond-greek-normal.woff2) format('woff2'); font-style: normal; unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+@font-face { font-family: 'Garamond'; src: url(fonts/Garamond-greek-italic.woff2) format('woff2'); font-style: italic; unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+@font-face { font-family: 'Garamond'; src: url(fonts/Garamond-latin-ext-normal.woff2) format('woff2'); font-style: normal; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Garamond'; src: url(fonts/Garamond-latin-ext-italic.woff2) format('woff2'); font-style: italic; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; font-family: 'Fell', 'Garamond', Georgia, 'Times New Roman', serif; user-select: none; }
+#shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0.35), rgba(0,0,0,0.75)); }
+#book { position: absolute; left: 50%; top: 50%; width: min(96vw, 188vh); aspect-ratio: 2 / 1; transform: translate(-50%, -50%);
+        background: url(img/book_spread.png) center / 100% 100% no-repeat; font-size: calc(min(96vw, 188vh) / 86); }
+.page { position: absolute; top: 10.5%; height: 72%; width: 32%; color: #3a2614; overflow: hidden; display: flex; flex-direction: column; }
+#lp { left: 13.3%; } #rp { left: 54.9%; }   /* 1.01: the new, larger book (img/book_spread.png 3840 x 1920) */
+.page .sym { height: 4.6em; margin: 0.1em auto 0.2em; display: block; filter: drop-shadow(0 0.15em 0.2em rgba(60,30,10,0.35)); }
+.page h1 { font-size: 1.55em; margin: 0 0 0.1em; text-align: center; letter-spacing: 0.04em; font-family: 'FellSC', 'Fell', 'Garamond', Georgia, serif; font-weight: normal; color: #4a1c0c; }
+.page h2 { font-size: 0.95em; margin: 0 0 0.6em; text-align: center; font-style: italic; font-weight: normal; color: #6b4a2a; }
+.page .rule { height: 1px; margin: 0.2em 18% 0.7em; background: linear-gradient(90deg, transparent, #8a6a3a, transparent); }
+.page p { margin: 0 0 0.55em; font-size: 1.02em; line-height: 1.3; text-align: justify; }
+.page ul { margin: 0 0 0.5em; padding-left: 1.1em; } .page li { font-size: 0.95em; line-height: 1.3; margin-bottom: 0.25em; }
+.page .keys { margin-top: auto; text-align: center; border-top: 1px dashed rgba(110,80,40,0.45); padding-top: 0.45em; font-size: 0.9em; line-height: 1.6; }
+.k { display: inline-block; min-width: 1.3em; padding: 0 0.35em; margin: 0 0.1em; border: 1px solid #7a5a30; border-bottom-width: 2px;
+     border-radius: 0.25em; background: rgba(255,240,205,0.55); font-family: Verdana, sans-serif; font-size: 0.78em; text-align: center; color: #3a2614; }
+.page .num { text-align: center; font-size: 0.75em; color: #7a5a30; margin-top: 0.3em; }
+.page.cover { justify-content: center; text-align: center; }
+.cover h1 { font-size: 2.3em; } .cover .sym { height: 7em; }
+.toc { columns: 1; font-size: 0.8em; } .toc div { display: flex; align-items: center; gap: 0.5em; padding: 0.04em 0.2em; cursor: pointer; border-radius: 0.3em; }
+.toc div:hover { background: rgba(160,110,50,0.15); } .toc img { height: 1.5em; width: 1.5em; object-fit: contain; } .toc span.p { margin-left: auto; color: #4a2a10; }
+.turn { position: absolute; bottom: 7%; width: 5%; height: 9%; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        font-size: 2em; color: rgba(90,50,20,0.55); } .turn:hover { color: rgba(140,60,20,0.95); }
+#prev { left: 10.5%; } #next { right: 10.5%; }
+#close { position: absolute; right: 5.5%; top: 0.5%; font-size: 1.1em; color: #f3dfb0; cursor: pointer; text-shadow: 0 0 0.3em #000; padding: 0.2em 0.5em; }
+#hint { position: absolute; bottom: 1.5%; left: 0; right: 0; text-align: center; color: #e9d3a0; font-size: 0.85em; text-shadow: 0 0 0.3em #000; }
+</style>
+</head>
+<body data-fx="fade candle">
+<div id="shade"></div>
+<div id="book">
+  <div class="page" id="lp"></div>
+  <div class="page" id="rp"></div>
+  <div class="turn" id="prev">&#10094;</div>
+  <div class="turn" id="next">&#10095;</div>
+  <div id="close">Close &#10005;</div>
+</div>
+<div id="hint">Left / Right: turn the page &nbsp;&nbsp; Esc or E: close the book</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEYS = { main: 'E', leave: 'L', confirm: 'Enter', bank: 'B', liar: 'C', up: 'Up', down: 'Down', left: 'Left', right: 'Right', toggle: 'K', 'throw': 'E', bookie: 'B' };
+  function send(m) { try { if (window.gsRulesMsg) window.gsRulesMsg(m); } catch (e) {} }
+  function key(id) { return '<span class="k">' + (KEYS[id] || id) + '</span>'; }
+  function fill(t) { return t.replace(/\{(\w+)\}/g, function (_, id) { return key(id); }); }
+
+  // one entry a page: the symbol (img/), the name, a line under it, what to know, and the keys
+  var P = [
+    { cover: true },
+    { toc: true },
+    { s: 'token_gold', t: 'Membership', u: 'The doors of the house',
+      p: ['The Golden Septim is a house for members. The clerk at this desk sells the first membership, Bronze, for one hundred gold.',
+          'Every ten gold you wager anywhere in the house is a point. At five hundred points Silver is yours, at two thousand five hundred Gold, at ten thousand Platinum - or buy a level early from the clerk. Each raises your bets, and Gold opens the VIP Salon.',
+          'A room of your own comes with your membership, for good: the Guest Quarters, through the east door of this hall.'],
+      k: 'Your standing: ask the clerk. Your record: the Player’s Ledger on this desk.' },
+    { s: 'crossed_swords', t: 'House Customs', u: 'Keep the peace, keep your coin',
+      p: ['No drawn steel and no spells inside. The guards will ask once. Your blade comes out only in your own bout in the ring and at the Shooting Hall.',
+          'Every table has one bet; it is written on the table. The house pays what it promises, at once.',
+          'One key plays every table: {main} deals, rolls, throws, bids and picks; {leave} twice takes you from any table or contest.'] },
+    { s: 'btn_hit', t: 'Blackjack', u: 'Closer to twenty-one than the dealer',
+      p: ['Cards count their number; Jack, Queen and King count ten; an Ace one or eleven.',
+          'Draw cards until you are happy, but over twenty-one you lose at once. The dealer then draws to seventeen.',
+          'Twenty-one with your first two cards pays three to two. Double: twice the bet, one card more, no others.'],
+      k: '{main} deal &nbsp; <span class="k">1</span> hit &nbsp; <span class="k">2</span> stand &nbsp; <span class="k">3</span> double &nbsp; {leave} twice: leave' },
+    { s: 'btn_look', t: 'Texas Hold’em', u: 'The Poker Room',
+      p: ['Two cards for you, face down; five for everyone on the table: the flop, the turn, the river. The best five of your seven win the pot.',
+          'Buy in at a table; the small and big blinds are on its sign. Fold, check or call, raise - or go all in.',
+          'On its day the Grand Tournament joins all six tables into one.'],
+      k: '<span class="k">1</span> fold &nbsp; <span class="k">2</span> check / call &nbsp; <span class="k">3</span> raise &nbsp; <span class="k">4</span> all in &nbsp; {up}{down} the raise &nbsp; {leave} twice: leave' },
+    { s: 'die_5', t: 'Dice Poker', u: 'Five dice, one throw more',
+      p: ['You and the house throw five dice each. Then each may throw some of them again, once.',
+          'The best hand takes the round: a pair, two pairs, three of a kind, a low or high straight, a full house, four of a kind, five of a kind.',
+          'First to win three rounds takes the pot.'],
+      k: '{main} throw &nbsp; <span class="k">1</span>-<span class="k">5</span> pick dice to throw again &nbsp; {leave} twice: leave' },
+    { s: 'die_6', t: 'Six Bones', u: 'Greed is the house’s friend',
+      p: ['Throw six dice. Ones and fives score, three of a kind scores more, a straight most of all.',
+          'Keep scoring dice and throw the rest again - or bank your points and pass the dice. A throw with nothing to keep loses the whole turn.',
+          'First to three thousand wins.'],
+      k: '{main} throw the rest &nbsp; <span class="k">1</span>-<span class="k">6</span> keep a die &nbsp; {bank} bank &nbsp; {leave} twice: leave' },
+    { s: 'btn_roll', t: 'Liar’s Dice', u: 'Every cup hides five dice',
+      p: ['Each player shakes five dice under a cup. Bid how many of one face lie under all the cups: “four fives”.',
+          'The next player bids higher - more dice, or the same number of a higher face - or calls “Liar!”.',
+          'The cups come up. Wrong about the lie, you lose a die; right, the bidder does. Ones are not wild. The last with dice wins.'],
+      k: '{up}{down} how many &nbsp; {left}{right} or <span class="k">1</span>-<span class="k">6</span> which face &nbsp; {main} bid &nbsp; {liar} Liar! &nbsp; {leave} twice: leave' },
+    { s: 'septim', t: 'The Shell Game', u: 'Where is the septim?',
+      p: ['A septim goes under one cup; the cups are shuffled. Pick the cup that hides it.',
+          'Guess right again and again: three in a row gives your gold back, five doubles it, seven pays four times, ten pays ten, fifteen pays twenty-five.',
+          'After each right guess, take your winnings - or risk them on one more.'],
+      k: 'Click a cup, or {left}{right} and {main} &nbsp; {bank} take your gold &nbsp; {leave} twice: leave' },   // 0.1.43
+    { s: 'divine_akatosh', t: 'Wheel of the Divines', u: 'Roulette, by the Nine',
+      p: ['Lay your chips on the table, then the croupier spins: thirty-seven numbers, red and black, and the zero.',
+          'One number pays thirty-five to one; two numbers seventeen; three eleven; four eight; six five.',
+          'A dozen or a column pays two to one; red or black, odd or even, low or high pay even money. The zero is the house’s.'],
+      k: 'Click the table to lay chips; right click takes one back. Enter spins.' },
+    { s: 'kwheel_disc', t: 'Kynareth’s Wheel', u: 'Where will the winds stop?',
+      p: ['Bet on a symbol, then the great wheel turns. If it stops on yours, it pays:',
+          'Septim one to one, Sweetroll two, Mead nine, Crown twelve, Dragon twenty-four - and Kynareth herself forty-nine to one.'],
+      k: '{left}{right} the symbol &nbsp; <span class="k">1</span>-<span class="k">5</span> your chip &nbsp; Enter spins' },
+    { s: 'dragon', t: 'Dwemer Slot Machines', u: 'Three Septims pay a thousand',
+      p: ['Each machine has one bet, written on its front with its table of wins. Pull the lever and watch the reels.',
+          'Three Septims on the line pay a thousand times the bet.'],
+      k: 'Use a machine to pull its lever.' },
+    { s: 'fist', t: 'The Fight Club', u: 'Fists, wooden swords and shields',
+      p: ['Talk to a bookie to bet on a bout, to fight yourself, or to send your follower in. Win your own bout and the house pays a purse, three times the entry.',
+          'Three rounds. A man who goes down loses; if none does, the judges give it to the one who dealt more. Some sword bouts are sword and shield: both get the same shield.',
+          'Ring rules: no armour, no magic, no potions, no more health than your man. Your fists hit as your Two-Handed skill, your sword as your One-Handed. Wait for the bell.'],
+      k: '{bookie} beside a bookie: his board' },
+    { s: 'brawl', t: 'The Arena', u: 'Under the Arena Bookie’s eye',
+      p: ['The Arena Brawl, every day: four fighters, everyone against everyone, the last one standing wins. Bet on one - or step in yourself.',
+          'Tournaments of eight: fists on Tirdas, swords on Fredas. Win one and you are the Champion of the Pit.'],
+      k: 'Ask the Arena Bookie for the day’s card.' },
+    { s: 'hawk', t: 'The Shooting Hall', u: 'Steady hands win here',
+      p: ['Ask the Range Master: archery, the moving target or the knives. Pay the entry; the best score takes the pot.',
+          'Five shots each. The nearer the middle, the more it counts.'],
+      k: '{throw} throw a knife &nbsp; {leave} twice: leave' },
+    { s: 'mead', t: 'The Mead Slide', u: 'The Pleasure Floor bar',
+      p: ['Slide a mug of mead down the bar. Stop the marker and the mug goes as far as you pushed it.',
+          'The gold zone at the far end counts most. Too hard and it flies off the end - nothing. Three slides each; the best total takes the pot.'],
+      k: 'Click or {main} to slide &nbsp; {leave} twice: leave' },
+    { s: 'drinking_horn', t: 'The Drinking Contest', u: 'Last one on the bench',
+      p: ['Every round, everyone still in drinks a mug. Your head swims more with every one.',
+          'The last drinker still sitting takes the pot. Some wake up in their room hours later.'],
+      k: '{leave} twice: leave' },
+    { s: 'sweetroll', t: 'The Sweetroll Contest', u: 'Eat!',
+      p: ['A plate of sweetrolls for everyone and the clock running. Bite fast - but too fast and you choke, and lose two seconds.',
+          'Most sweetrolls when the time runs out takes the pot.'],
+      k: 'Click or {main} to bite &nbsp; {leave} twice: leave' },
+    { s: 'dance_ring', t: 'The Dance Contest', u: 'Ask the Dance Master',
+      p: ['The steps come to the line with the music. Hit each one as it reaches the ring.',
+          'Many in a row count more. Miss and the streak is gone. The best score when the music stops takes the pot.'],
+      k: '{left}{down}{up}{right} the steps &nbsp; {leave} twice: leave' },
+    { s: 'divine_dibella', t: 'Dibella’s Spring', u: 'Through the west door, third floor',
+      p: ['Bathe in the warm water for Dibella’s blessing, take a massage, or leave her a coin.',
+          'Your clothes and weapons wait in the locker while you are in the spring; you get them back at the door.'] },
+    { s: 'chip_1000', t: 'Gold and Credit', u: 'The cashier in the Main Hall',
+      p: ['Short of gold? The cashier lends to members: up to 500 gold for Bronze, more for the higher levels. One loan at a time.',
+          'The house adds a fifth at once, and a fifth more each week; it is due in fourteen days. The house does not forget a debt.'] },
+    { s: 'trophy', t: 'Glory', u: 'The Gazette',
+      p: ['The Gazette at its stand by the entrance tells the week: who won, who fell, what is on.',
+          'Win a contest or a tournament and the Gazette prints your name for the whole house to read.'],
+      end: true }
+  ];
+  var spread = 0;   // the left page's index (even)
+  function toc() {
+    var h = '<h1>Contents</h1><div class="rule"></div><div class="toc">';
+    for (var i = 2; i < P.length; i++)
+      h += '<div data-p="' + i + '"><img src="img/' + P[i].s + '.png"><span>' + P[i].t + '</span><span class="p">' + (i + 1) + '</span></div>';
+    return h + '</div>';
+  }
+  function page(i) {
+    var e = P[i]; if (!e) return '';
+    if (e.cover) return '<img class="sym" src="img/septim.png"><h1>The House Rules</h1><h2>of the Golden Septim</h2><div class="rule"></div>' +
+      '<p style="text-align:center">Welcome, friend. The house plays fair, and expects the same of you. Read before you play.</p>' +
+      '<p style="text-align:center;margin-top:1.2em;font-style:italic">The house wishes you luck.<br>It rarely needs any.</p>';
+    if (e.toc) return toc();
+    var h = '<img class="sym" src="img/' + e.s + '.png"><h1>' + e.t + '</h1><h2>' + e.u + '</h2><div class="rule"></div>';
+    e.p.forEach(function (t) { h += '<p>' + fill(t) + '</p>'; });
+    if (e.k) h += '<div class="keys">' + fill(e.k) + '</div>';
+    return h + '<div class="num">~ ' + (i + 1) + ' ~</div>';
+  }
+  function draw() {
+    $('lp').className = 'page' + (P[spread] && P[spread].cover ? ' cover' : '');
+    $('rp').className = 'page';
+    $('lp').innerHTML = page(spread); $('rp').innerHTML = page(spread + 1);
+    $('prev').style.visibility = spread > 0 ? 'visible' : 'hidden';
+    $('next').style.visibility = spread + 2 < P.length ? 'visible' : 'hidden';
+    Array.prototype.forEach.call(document.querySelectorAll('.toc div'), function (d) {
+      d.onclick = function () { spread = (+d.getAttribute('data-p')) & ~1; draw(); };
+    });
+  }
+  function turn(d) { var n = spread + 2 * d; if (n >= 0 && n < P.length) { spread = n; draw(); } }
+  $('prev').onclick = function () { turn(-1); };
+  $('next').onclick = function () { turn(1); };
+  $('close').onclick = function () { send('close'); };
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase();
+    if (k === 'arrowleft' || k === 'a' || k === 'pageup') { e.preventDefault(); turn(-1); }
+    else if (k === 'arrowright' || k === 'd' || k === 'pagedown' || k === ' ') { e.preventDefault(); turn(1); }
+    else if (k === 'home') { spread = 0; draw(); }
+    else if (k === 'escape' || k === 'q' || k === 'backspace' || k === 'e' || k === 'tab') { e.preventDefault(); send('close'); }
+  });
+  window.gsRules = function (d) {
+    if (typeof d === 'string') d = JSON.parse(d);
+    var ks = (d && d.keys) || {};
+    for (var id in ks) if (ks[id] && ks[id].n) KEYS[id] = ks[id].n;
+    if (d && d.page != null) spread = (d.page | 0) & ~1;
+    if (d && d.open) {   // 0.1.39: the Rules button at a table - open at that game's page
+      var norm = function (x) { return String(x || '').replace(/[’'\s]/g, '').toLowerCase(); }, want = norm(d.open);
+      for (var i = 0; i < P.length; i++) if (P[i].t && norm(P[i].t) === want) { spread = i & ~1; break; }
+    }
+    draw();
+  };
+  draw();
+})();
+</script>
+<script>
+/* 0.1.38 (his note: no sound on the buttons): a click on anything pressable (a pointer cursor, not greyed out) - the DLL plays the game's menu click */
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !window.gsClick) return;
+  for (var el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (el.classList && (el.classList.contains('off') || el.classList.contains('locked'))) return;
+    if (getComputedStyle(el).cursor === 'pointer') { window.gsClick('c'); return; }
+  }
+}, true);
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

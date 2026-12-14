@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* The Golden Septim - the moneylender's page (0.1.30). Same look as the clerk's: dark fading bands, thin light lines. */
+html { font-size: calc(100vh / 74); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #2a1d12; user-select: none;  }
+#dim { position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
+#box { position: absolute; left: 50%; top: 12vh; width: 62rem; margin-left: -31rem;
+  background: url(img/panel_paper.png) center / 100% 100% no-repeat; filter: drop-shadow(0 0.3rem 0.9rem rgba(0,0,0,0.85)); padding: 1rem 4.5rem 1.4rem; box-sizing: border-box; }
+.line { height: 0.1rem; margin: 0.6rem 0; background: linear-gradient(to right, rgba(90,64,32,0), rgba(90,64,32,0.75) 20%, rgba(90,64,32,0.75) 80%, rgba(90,64,32,0)); }
+h1 { font-weight: normal; font-size: 1.9rem; letter-spacing: 0.5rem; text-transform: uppercase; text-align: center; margin: 0.3rem 0 0.2rem; color: #24170d; }
+.sub { text-align: center; color: #5e4a34; font-size: 1.1rem; }
+#state { text-align: center; font-size: 1.5rem; margin: 0.9rem 0 0.3rem; }
+#state .big { color: #8a5a10; font-size: 2rem; }
+#state.late .big { color: #a0281a; }
+#terms { text-align: center; color: #5e4a34; font-size: 1.05rem; }
+.row { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.7rem; margin: 0.9rem 0 0.3rem; }
+.btn { padding: 0.35rem 1.2rem; font-size: 1.2rem; letter-spacing: 0.15rem; text-transform: uppercase; cursor: pointer; border: 0.12rem solid rgba(70,46,20,0.6); border-radius: 0.25rem; }
+.btn:hover { background: rgba(70,46,20,0.2); color: #24170d; }
+.btn.off { opacity: 0.35; pointer-events: none; }
+.hide { display: none !important; }
+#msg { text-align: center; color: #8a2a1a; min-height: 1.4rem; margin-top: 0.5rem; font-size: 1.15rem; }
+#foot { display: flex; align-items: center; justify-content: space-between; margin-top: 0.6rem; font-size: 1.2rem; }
+/* paper 0.1.35b (his wish: the pages as paper - ink on a torn sheet) */
+#box, #panel { padding-left: 7.5rem !important; padding-right: 7.5rem !important; padding-top: 3rem !important; padding-bottom: 2.8rem !important; }
+h1, .t { color: #6a2e0e !important; }
+.btn { background: rgba(255,246,222,0.35); }
+/* 0.1.38 (his note: text over the page edge, buttons on the ribbon, the inkwell over the text): the open book
+   (img/ledger_panel.png, 2:1) with fixed places - the left page (17-47 %), the right page between the ribbon and the
+   inkwell (60.5-76 %); darker, bolder ink */
+#box { background: url(img/ledger_panel.png) center / 100% 100% no-repeat !important; width: 84rem !important; height: 42rem; margin-left: -42rem !important;
+  padding: 0 !important; filter: drop-shadow(0 0.6rem 1.2rem rgba(0,0,0,0.85)); top: 9vh; }
+body { color: #1e130a; font-weight: 600; }
+#lp, #rp { position: absolute; top: 12%; bottom: 20%; display: flex; flex-direction: column; }
+#lp { left: 17.5%; width: 29%; text-align: center; }
+#rp { left: 60.8%; width: 15.4%; }
+#box h1 { font-size: 1.9rem !important; letter-spacing: 0.35rem !important; margin: 0.6rem 0 0.4rem; font-weight: 700; }
+#box .sub { color: #3e2c1a; font-size: 1.25rem; }
+#state { font-size: 1.85rem; margin: 2.4rem 0 0.7rem; }
+#terms { color: #3e2c1a; font-size: 1.35rem; line-height: 1.4; }
+#box .line { display: none; }
+#box .row { flex-direction: column; align-items: stretch; gap: 0.55rem; margin: 0.6rem 0 0; flex-wrap: nowrap; }
+#box .btn { text-align: center; font-size: 1.25rem; padding: 0.4rem 0.4rem; background: rgba(255,246,222,0.5); font-weight: 700; }
+#msg { font-size: 1.15rem; margin-top: 0.8rem; text-align: left; }
+#foot { margin-top: auto; flex-direction: column; align-items: stretch; gap: 0.5rem; font-size: 1.2rem; }
+#foot > div:first-child { line-height: 1.4; }
+</style>
+</head>
+<body data-fx="fade candle">
+<div id="dim"></div>
+<div id="box">
+  <div id="lp">
+    <h1 id="title">The Moneylender</h1>
+    <div class="sub" id="sub">Gold now, gold back later. Members only.</div>
+    <div id="state"></div>
+    <div id="terms"></div>
+  </div>
+  <div id="rp">
+    <div class="row" id="borrow"></div>
+    <div class="row" id="repay"></div>
+    <div id="msg"></div>
+    <div id="foot">
+      <div><span id="gold">0</span> gold<br>membership: <span id="lvl">none</span></div>
+      <div><span class="btn" id="close">Leave</span></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var st = { name: 'Moneylender', gold: 0, level: 0, levelName: 'none', max: 0, loan: false, owed: 0, principal: 0, daysLeft: 0, overdue: false, rate: 20, over: 30, due: 14, msg: '' };
+  var STEPS = [100, 250, 500, 1000, 2500, 5000, 10000, 20000];   // 0.1.38: the 4 largest that fit your level
+  function $(id) { return document.getElementById(id); }
+  function send(s) { if (window.gsLoanMsg) window.gsLoanMsg(s); }
+  function btn(text, msg, off) {
+    var b = document.createElement('span');
+    b.className = 'btn' + (off ? ' off' : '');
+    b.textContent = text;
+    b.onclick = function () { send(msg); };
+    return b;
+  }
+  function draw() {
+    $('title').textContent = st.name;
+    $('gold').textContent = st.gold;
+    $('lvl').textContent = st.level ? st.levelName : 'none';
+    var s = $('state'), b = $('borrow'), r = $('repay');
+    b.innerHTML = ''; r.innerHTML = '';
+    s.classList.toggle('late', !!st.overdue);
+    if (!st.level) {
+      s.textContent = 'He lends to members of the house only.';
+      $('terms').textContent = 'The clerk at the reception sells memberships.';
+    } else if (!st.loan) {
+      s.innerHTML = 'He will lend you up to <span class="big"></span> gold.';
+      s.querySelector('.big').textContent = st.max;
+      $('terms').textContent = st.rate + '% at once, then ' + st.rate + '% a week. Due in ' + st.due + ' days; after that ' + st.over + '% a week, no more loans - and later his men come looking for you.';   // 0.1.43
+      var vs = STEPS.filter(function (v) { return v < st.max; }); if (st.max > 0) vs.push(st.max); vs = vs.slice(-4);
+      vs.forEach(function (v) { b.appendChild(btn('Borrow ' + v, 'borrow;' + v, false)); });
+    } else {
+      s.innerHTML = 'You owe <span class="big"></span> gold.';
+      s.querySelector('.big').textContent = st.owed;
+      $('terms').textContent = st.overdue ? 'Overdue: ' + st.over + '% more every week, and his men are looking for you. You borrowed ' + st.principal + '.'
+        : 'You borrowed ' + st.principal + '. ' + (st.daysLeft > 0 ? st.daysLeft + ' day' + (st.daysLeft === 1 ? '' : 's') + ' left' : 'Due today') + ' (' + st.rate + '% a week).';
+      [100, 500, 1000, 5000].filter(function (v) { return v < st.owed; }).slice(-3).forEach(function (v) { r.appendChild(btn('Pay ' + v, 'repay;' + v, st.gold < 1)); });
+      r.appendChild(btn('Pay it all (' + st.owed + ')', 'repayall', st.gold < st.owed));
+    }
+    $('msg').textContent = st.msg || '';
+  }
+  window.gsLoan = function (j) {
+    try { var d = typeof j === 'string' ? JSON.parse(j) : j; } catch (e) { return; }
+    for (var k in d) st[k] = d[k];
+    draw();
+  };
+  $('close').onclick = function () { send('close'); };
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase();
+    if (k === 'escape' || k === 'q' || k === 'backspace') send('close');
+  });
+  draw();
+})();
+</script>
+<script>
+/* 0.1.38 (his note: no sound on the buttons): a click on anything pressable (a pointer cursor, not greyed out) - the DLL plays the game's menu click */
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !window.gsClick) return;
+  for (var el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (el.classList && (el.classList.contains('off') || el.classList.contains('locked'))) return;
+    if (getComputedStyle(el).cursor === 'pointer') { window.gsClick('c'); return; }
+  }
+}, true);
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* The Golden Septim - the Gauntlet: between the waves (1.06). Fight on, or take your winnings.
+   window.gsGChoice({wave, waves, bank, next, nextName}) -> window.gsGChoiceMsg('on' | 'take') */
+html { font-size: calc(100vh / 74); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #e8dcc4; user-select: none; }
+#dim { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(40,0,0,0.35), rgba(0,0,0,0.7)); }
+#box { position: absolute; left: 50%; top: 22vh; width: 50rem; margin-left: -25rem; padding: 2.6rem 3rem 2.2rem; box-sizing: border-box; text-align: center;
+  /* 1.06 (his wish): his Bloodmoon panel, as the Pit's card */
+  background: url(img/pit/panel_bloodmoon.png) center / 100% 100% no-repeat; filter: drop-shadow(0 0.6rem 1.2rem rgba(0,0,0,0.9)); padding: 3.4rem 4rem 3rem; }
+@keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } to { opacity: 1; transform: none; } }
+h1 { margin: 0; font-weight: normal; font-size: 2.6rem; letter-spacing: 0.4rem; text-transform: uppercase; color: #e8c46a; }
+.l { font-size: 1.4rem; margin-top: 0.8rem; color: #d8c8a8; }
+.l b { color: #f3dfa8; font-weight: normal; }
+.row { display: flex; justify-content: center; gap: 1.2rem; margin-top: 1.6rem; }
+.btn { padding: 0.6rem 1.6rem; font-size: 1.4rem; letter-spacing: 0.15rem; text-transform: uppercase; cursor: pointer;
+  border: 0.15rem solid rgba(214,195,160,0.5); border-radius: 0.3rem; color: #e8dcc4; background: rgba(40,10,8,0.7); }
+.btn:hover { background: rgba(120,24,18,0.7); }
+.btn.on { border-color: #c8402c; color: #ffd0b8; }
+.btn.take { border-color: #e2c27a; color: #f3dfa8; }
+.keys { margin-top: 1rem; font-size: 1.05rem; color: #9a8a70; }
+</style>
+</head>
+<body data-fx="fade embers">
+<div id="dim"></div>
+<div id="box">
+  <h1 id="t">Wave 1 cleared</h1>
+  <div class="l">The Pitmaster's healer tends your wounds.</div>
+  <div class="l">Stop now and you take <b id="bank">0 gold</b>.</div>
+  <div class="l" id="nl">Beat the next wave and it grows to <b id="next">0 gold</b>.</div>
+  <div class="row"><span class="btn on" id="on">Fight on</span><span class="btn take" id="take">Take the gold</span></div>
+  <div class="keys">E or Enter: fight on &nbsp;·&nbsp; Q: take the gold</div>
+</div>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function send(s) { if (window.gsGChoiceMsg) window.gsGChoiceMsg(s); }
+  window.gsGChoice = function (j) {
+    try { var d = typeof j === 'string' ? JSON.parse(j) : j; } catch (e) { return; }
+    $('t').textContent = 'Wave ' + d.wave + ' of ' + d.waves + ' cleared';
+    $('bank').textContent = (d.bank | 0) + ' gold';
+    // 1.06 (his test log: TypeError on the 2nd wave): the line below builds the whole sentence - #next is gone after the 1st
+    $('nl').innerHTML = ''; $('nl').appendChild(document.createTextNode('Beat ' + (d.nextName || 'the next wave') + ' and it grows to '));
+    var b = document.createElement('b'); b.textContent = (d.next | 0) + ' gold'; $('nl').appendChild(b); $('nl').appendChild(document.createTextNode('.'));
+  };
+  $('on').onclick = function () { send('on'); };
+  $('take').onclick = function () { send('take'); };
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase();
+    if (e.repeat) return;
+    if (k === 'enter' || k === 'e' || k === ' ') { e.preventDefault(); send('on'); }
+    if (k === 'q' || k === 'backspace' || k === 'escape') { e.preventDefault(); send('take'); }
+  });
+})();
+</script>
+<script>
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !window.gsClick) return;
+  for (var el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (getComputedStyle(el).cursor === 'pointer') { window.gsClick('c'); return; }
+  }
+}, true);
+</script>
+<script src="lang.js"></script>
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

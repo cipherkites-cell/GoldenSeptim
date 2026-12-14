@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* The Golden Septim - the clerk's page (0.1.25): membership levels and a room for the night.
+   Same look as the bookie's card: dark fading bands, thin light lines, plain light text. */
+html { font-size: calc(100vh / 74); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #2a1d12; user-select: none;  }
+#dim { position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
+#box { position: absolute; left: 50%; top: 10vh; width: 70rem; margin-left: -35rem;
+  background: url(img/panel_paper.png) center / 100% 100% no-repeat; filter: drop-shadow(0 0.3rem 0.9rem rgba(0,0,0,0.85)); padding: 1rem 4.5rem 1.4rem; box-sizing: border-box; }
+.line { height: 0.1rem; margin: 0.6rem 0; background: linear-gradient(to right, rgba(90,64,32,0), rgba(90,64,32,0.75) 20%, rgba(90,64,32,0.75) 80%, rgba(90,64,32,0)); }
+h1 { font-weight: normal; font-size: 1.9rem; letter-spacing: 0.5rem; text-transform: uppercase; text-align: center; margin: 0.3rem 0 0.2rem; color: #24170d; }
+.sub { text-align: center; color: #5e4a34; font-size: 1.1rem; }
+#levels { display: flex; justify-content: center; gap: 1rem; margin: 1rem 0 0.4rem; }
+.lv { flex: 1; border: 0.1rem solid rgba(70,46,20,0.35); border-radius: 0.25rem; padding: 0.7rem 0.8rem; background: rgba(255,246,222,0.35); text-align: center; }
+.lv .n { font-size: 1.6rem; color: #24170d; letter-spacing: 0.15rem; }
+.lv .m { font-size: 0.9rem; margin-top: 0.3rem; line-height: 1.25; }
+.lv .p { font-size: 1.05rem; color: #5e4a34; margin-top: 0.2rem; }
+.lv.have { border-color: #8a5a10; }
+.lv.have .n { color: #8a5a10; }
+.lv.next { border-color: #24170d; }
+.lv.locked { opacity: 0.55; }
+#foot { margin-top: 0.8rem; font-size: 1.2rem; text-align: center; }   /* 0.1.30f: the line, then the buttons under it */
+.btn { padding: 0.35rem 1.5rem; font-size: 1.25rem; letter-spacing: 0.2rem; text-transform: uppercase; cursor: pointer; border: 0.12rem solid rgba(70,46,20,0.6); border-radius: 0.25rem; }
+.btn:hover { background: rgba(70,46,20,0.2); color: #24170d; }
+.btn.off { opacity: 0.35; pointer-events: none; }
+#foot > div:last-child { margin-top: 0.7rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.6rem; }
+.hide { display: none !important; }
+/* 0.1.35: the Player's Ledger (the book on the clerk's desk) */
+#ledger { margin: 0.6rem 0 0.2rem; }
+#ledger table { width: 100%; border-collapse: collapse; font-size: 1.3rem; }
+#ledger td { padding: 0.32rem 0.6rem; border-bottom: 0.06rem solid rgba(70,46,20,0.15); }
+#ledger td:first-child { color: #5e4a34; width: 45%; }
+#ledger td:last-child { color: #24170d; }
+#net { text-align: center; margin-top: 0.7rem; font-size: 1.3rem; }
+#msg { text-align: center; color: #8a2a1a; min-height: 1.4rem; margin-top: 0.4rem; font-size: 1.15rem; }
+/* paper 0.1.35b (his wish: the pages as paper - ink on a torn sheet) */
+#box, #panel { padding-left: 7.5rem !important; padding-right: 7.5rem !important; padding-top: 3rem !important; padding-bottom: 2.8rem !important; }
+h1, .t { color: #6a2e0e !important; }
+.btn { background: rgba(255,246,222,0.35); }
+/* 0.1.36b (his art v6): your membership card (img/member_card.png) - the level and your points on it, once you are a member */
+#card { display: none; position: absolute; right: -3.2rem; top: -3.6rem; width: 19rem; height: 11.9rem; background: url(img/member_card.png) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0.4rem 0.7rem rgba(0,0,0,0.7)); transform: rotate(4deg); color: #3a2410; text-align: left; padding: 2.5rem 0 0 2.9rem; box-sizing: border-box; }
+#card.on { display: block; }
+#card .k { font-size: 0.85rem; letter-spacing: 0.25rem; text-transform: uppercase; color: #8a5a10; }
+#card .lv { font-size: 1.55rem; margin-top: 0.3rem; color: #2a1806; }
+#card .pt { font-size: 0.95rem; margin-top: 0.4rem; color: #5e4a34; }
+/* 0.1.38 (his note: text over the torn edges, too thin): a wider sheet with more room inside the tear, darker and bolder ink */
+#box { width: 80rem !important; margin-left: -40rem !important; padding-left: 10rem !important; padding-right: 10rem !important; padding-top: 4.2rem !important; padding-bottom: 4.4rem !important; }
+body { color: #1e130a; font-weight: 600; }
+h1 { font-weight: 700; }
+.sub { color: #3e2c1a; font-size: 1.2rem; }
+.lv { background: rgba(255,246,222,0.5); border-color: rgba(70,46,20,0.5); }
+.lv .m { font-size: 1.0rem; line-height: 1.3; }
+.lv .p { color: #3e2c1a; font-size: 1.1rem; }
+.lv.locked { opacity: 0.78; }
+#levels { gap: 0.8rem; }
+#title { margin-top: 0.6rem; }
+#card { right: -4.5rem; top: -4.6rem; }
+#card .lv { font-size: 1.55rem; }
+/* 1.07b (his test: "only one membership now - change this big panel" / "make it like a membership card, smaller, in the
+   centre"): a member sees only his card (img/member_card.png) in the middle of the screen - no sheet, no offer */
+#mcard { display: none; position: absolute; left: 50%; top: 50%; width: 44rem; height: 27.5rem; margin: -13.75rem 0 0 -22rem;
+  background: url(img/member_card.png) center / 100% 100% no-repeat; filter: drop-shadow(0 0.5rem 1rem rgba(0,0,0,0.8));
+  box-sizing: border-box; color: #2a1806; }
+#mcard.on { display: block; }
+#mcard .col { position: absolute; left: 8rem; width: 24rem; top: 4.6rem; text-align: center; }   /* between the corner ornaments, left of the seal */
+#mcard .h { font-size: 1.0rem; letter-spacing: 0.35rem; text-transform: uppercase; color: #8a5a10; }
+#mcard .big { font-size: 3.0rem; letter-spacing: 0.3rem; margin-top: 0.2rem; color: #6a2e0e; font-weight: 700; }
+#mcard .ln { height: 0.1rem; margin: 0.5rem 2rem; background: linear-gradient(to right, rgba(138,90,16,0), rgba(138,90,16,0.8) 30%, rgba(138,90,16,0.8) 70%, rgba(138,90,16,0)); }
+#mcard .t { font-size: 1.1rem; line-height: 1.4; color: #3e2c1a !important; }
+#mcard .t.gold { color: #8a5a10 !important; }
+#mcard .btn { display: inline-block; margin-top: 0.9rem; font-size: 1.05rem; padding: 0.25rem 1.4rem; }
+#card { display: none !important; }
+</style>
+</head>
+<body data-fx="fade candle">
+<div id="dim"></div>
+<div id="mcard"><div class="col">
+  <div class="h">The Golden Septim</div>
+  <div class="big">Member</div>
+  <div class="ln"></div>
+  <div class="t gold" id="mmsg"></div>
+  <div class="t" id="mgold"></div>
+  <div class="t" id="mpts"></div>
+  <div class="t" id="mtitle"></div>
+  <span class="btn" id="mclose">Leave</span>
+</div></div>
+<div id="box">
+  <div id="card"><div class="k">Member</div><div class="lv" id="cardlv"></div><div class="pt" id="cardpt"></div></div>
+  <h1>The Golden Septim</h1>
+  <div class="sub" id="sub">Members only. One membership opens everything.</div>
+  <div class="line"></div>
+  <div id="levels"></div>
+  <div id="ledger" class="hide"><table id="ltab"></table><div id="net"></div></div>
+  <div id="title" class="sub"></div>
+  <div id="msg"></div>
+  <div class="line"></div>
+  <div id="foot">
+    <div><span id="gold">0</span> gold &nbsp;·&nbsp; membership: <span id="mine">none</span><span id="pts" class="hide"></span></div>
+    <div><span class="btn" id="buy">Buy</span><span class="btn hide" id="room">A room (20)</span><span class="btn" id="close">Leave</span></div>
+  </div>
+</div>
+<script>
+(function () {
+  var st = { level: 0, name: 'none', max: 0, gold: 0, levels: [], msg: '', room: 20, points: 0, per: 10, won: 0, titleAt: 1000000, title: '', hasTitle: false };
+  function $(id) { return document.getElementById(id); }
+  function send(s) { if (window.gsMemberMsg) window.gsMemberMsg(s); }
+
+  function drawLedger() {
+    var L = st.ledger, on = !!L;
+    $('ledger').classList.toggle('hide', !on);
+    $('title').classList.toggle('hide', on);
+    $('levels').classList.toggle('hide', on || !!st.level);   // 1.07b: a member sees no offer box   // (0.1.36c: no room button - the room comes with the membership)
+    if (!on) return;
+    $('buy').classList.add('hide');
+    $('sub').textContent = "The Player's Ledger: your record at the Golden Septim";
+    var h = '';
+    (L.rows || []).forEach(function (r) {
+      h += '<tr><td></td><td></td></tr>';
+    });
+    $('ltab').innerHTML = h;
+    var trs = $('ltab').querySelectorAll('tr');
+    (L.rows || []).forEach(function (r, i) { trs[i].children[0].textContent = r[0]; trs[i].children[1].textContent = r[1]; });
+    var net = +L.net || 0;
+    $('net').textContent = net >= 0 ? 'All in all, the house owes you ' + net + ' gold of its own.' : 'All in all, you have left ' + (-net) + ' gold with the house.';
+    $('net').style.color = net >= 0 ? '#8a5a10' : '#8a2a1a';
+  }
+  function draw() {
+    var box = $('levels'); box.innerHTML = '';
+    st.levels.forEach(function (l, i) {
+      var d = document.createElement('div');
+      d.className = 'lv' + (i + 1 <= st.level ? ' have' : '') + (i + 1 === st.level + 1 ? ' next' : '');
+      d.innerHTML = '<div class="n"></div><div class="m"></div><div class="p"></div>';
+      d.querySelector('.n').textContent = l.n;
+      d.querySelector('.m').textContent = l.perk || ('bets up to ' + l.max);   // 0.1.31: what the level gives
+      var need = l.need | 0;
+      // 1.04: a level is free at its points, or bought early here
+      d.querySelector('.p').textContent = st.level ? 'yours' : l.price + ' gold';   // 1.06 (his wish): one membership, no levels
+
+      box.appendChild(d);
+    });
+    $('gold').textContent = st.gold;
+    $('pts').textContent = st.points;
+    $('mine').textContent = st.level ? 'yes' : 'none';
+    // 0.1.36b: your card (his art v6)
+    $('card').classList.toggle('on', !!st.level && !st.ledger);
+    $('cardlv').textContent = st.level ? st.name : ''; $('cardpt').textContent = '';
+    var next = st.level ? null : st.levels[0];
+    $('buy').classList.toggle('hide', !next);
+    if (next) {
+      $('buy').textContent = 'Buy membership (' + next.price + ')';
+      $('buy').classList.toggle('off', st.gold < next.price);
+    }
+    $('room').textContent = st.room > 0 ? 'A room (' + st.room + ')' : 'Your room (included)';   // 0.1.31
+    var asCard = !!st.level && !st.ledger;   // 1.07b: a member: his card only
+    $('box').classList.toggle('hide', asCard);
+    $('mcard').classList.toggle('on', asCard);
+    $('mmsg').textContent = st.msg || 'You are a member of the Golden Septim.';   // (his pick: this line, not "everything is open")
+    $('mgold').textContent = 'Your purse: ' + st.gold + ' gold';
+    $('mpts').textContent = 'VIP points: ' + st.points;   // 1.07b (his wish): 1 point per 10 gold bet - for later
+    $('mtitle').textContent = st.hasTitle ? 'Title: ' + st.title : '';
+    $('sub').textContent = st.level ? 'Welcome, member. Everything is open to you.' : 'Members only. One membership opens everything.';
+    $('title').textContent = st.hasTitle ? 'You hold the title: ' + st.title + '.' : (st.title ? 'Gold won here: ' + st.won + ' of ' + st.titleAt + ' for the title "' + st.title + '".' : '');
+    $('title').style.color = st.hasTitle ? '#8a5a10' : '';
+    $('msg').textContent = st.msg || '';
+    drawLedger();
+  }
+
+  window.gsMember = function (j) {
+    try { var d = typeof j === 'string' ? JSON.parse(j) : j; } catch (e) { return; }
+    st.level = d.level | 0; st.name = d.name || 'none'; st.max = d.max | 0; st.gold = d.gold | 0;
+    st.levels = d.levels || []; st.msg = d.msg || ''; st.room = d.room | 0; st.points = d.points | 0; st.per = d.per | 0 || 10;
+    st.ledger = d.ledger || null;
+    st.won = +d.won || 0; st.titleAt = +d.titleAt || 1000000; st.title = d.title || ''; st.hasTitle = !!d.hasTitle;
+    draw();
+  };
+  $('buy').onclick = function () { send('buy'); };
+  $('room').onclick = function () { send('room'); };
+  $('close').onclick = function () { send('close'); };
+  $('mclose').onclick = function () { send('close'); };
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase();
+    if (k === 'escape' || k === 'c') { send('close'); return; }
+    if (k === 'enter' || k === 'b') { send('buy'); return; }
+  });
+  draw();
+})();
+</script>
+<script>
+/* 0.1.38 (his note: no sound on the buttons): a click on anything pressable (a pointer cursor, not greyed out) - the DLL plays the game's menu click */
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !window.gsClick) return;
+  for (var el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (el.classList && (el.classList.contains('off') || el.classList.contains('locked'))) return;
+    if (getComputedStyle(el).cursor === 'pointer') { window.gsClick('c'); return; }
+  }
+}, true);
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

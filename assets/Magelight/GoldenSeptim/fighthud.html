@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>The Golden Septim - fight HUD</title>
+<style>
+/* The Fight Club's health bars (0.1.21c). A full-screen HUD that takes no input; the bars sit at the top middle.
+   The DLL calls gsHud({...}) about 5 times a second during a bout, and hides the view when the men go home. */
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; width: 100%; height: 100%; }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #efe4cc; }
+/* 0.1.36b (his art v6): his iron-and-leather strip (img/hud_frame.png): the red shield = the left man, the blue = the
+   right; the bars (img/bar_red/bar_blue) in the strip's dark channel, the round and the clock in the bronze medallion */
+#hud { display: none; position: absolute; top: 22px; left: 50%; transform: translateX(-50%); width: 1100px; height: 230px; }
+#names { position: absolute; left: 0; right: 0; top: 0; height: 34px; }
+.name { position: absolute; top: 4px; width: 430px; font-size: 22px; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 0 2px 4px #000, 0 0 8px rgba(0,0,0,0.8); }
+#na { left: 200px; } #nb { right: 200px; text-align: right; }
+.name.you { color: #b6f09a; }
+#frame { position: absolute; left: 0; right: 0; top: 30px; height: 137px; background: url(img/hud_frame.png) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.7)); }
+.bar { position: absolute; top: 37.5%; height: 33%; overflow: hidden; border-radius: 6px; }
+#bara { left: 18.8%; width: 25.6%; } #barb { right: 18.8%; width: 25.6%; }
+.bar div { position: absolute; top: 0; bottom: 0; transition: width 0.18s linear; background: center / 100% 100% no-repeat; }
+#ba { left: 0; background-image: url(img/bar_red.png); } #bb { right: 0; background-image: url(img/bar_blue.png); }
+.bar div.low { animation: pulse 0.6s infinite alternate; }
+@keyframes pulse { from { opacity: 1; } to { opacity: 0.45; } }
+#mid { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#time { font-size: 24px; color: #fff1d0; text-shadow: 0 2px 4px #000; }
+#time.low { color: #ff7a5a; animation: pulse 0.5s infinite alternate; }   /* 0.1.41: the last 10 seconds */
+#round { font-size: 13px; color: #ffe2a0; letter-spacing: 1px; text-shadow: 0 1px 3px #000; }
+#round:empty { display: none; }
+#vs { display: none; }
+#under { position: absolute; left: 0; right: 0; top: 168px; text-align: center; }
+.hp { position: absolute; top: 0; width: 380px; font-size: 14px; color: #e6d4b0; text-shadow: 0 1px 3px #000; }
+#ha { left: 210px; } #hb { right: 210px; text-align: right; }
+#style { font-size: 13px; color: #e6d4b0; text-shadow: 0 1px 3px #000; }
+#msg.flash { animation: pop 0.35s ease-out; color: #ffd98a; font-size: 22px; }
+@keyframes pop { from { transform: scale(1.4); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
+#msg { text-align: center; font-size: 19px; color: #ffcf7a; margin-top: 22px; text-shadow: 0 2px 4px #000; }
+#msg:empty { display: none; }
+#bet { text-align: center; font-size: 14px; color: #e6d4b0; margin-top: 2px; text-shadow: 0 1px 3px #000; }
+#bet:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <div id="names"><div class="name" id="na"></div><div class="name" id="nb"></div></div>
+  <div id="frame">
+    <div class="bar" id="bara"><div id="ba"></div></div>
+    <div id="mid"><div id="vs">VS</div><div id="round"></div><div id="time"></div></div>
+    <div class="bar" id="barb"><div id="bb"></div></div>
+  </div>
+  <div id="under"><div class="hp" id="ha"></div><div id="style"></div><div class="hp" id="hb"></div>
+    <div id="msg"></div><div id="bet"></div></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+function side(k, o) {
+  if (!o) return;
+  const max = Math.max(1, o.max || 1), hp = Math.max(0, Math.min(max, o.hp || 0)), p = 100 * hp / max;
+  $("n" + k).textContent = o.n || "";
+  $("n" + k).className = "name" + (o.you ? " you" : "");
+  const bar = $("b" + k);
+  bar.style.width = p.toFixed(1) + "%";
+  bar.className = (o.you ? "you" : "") + (p <= 25 ? " low" : "");
+  $("h" + k).textContent = Math.round(hp) + " / " + Math.round(max);
+}
+window.gsHud = function (o) {
+  if (typeof o === "string") { try { o = JSON.parse(o); } catch (e) { return; } }
+  $("hud").style.display = "block";
+  side("a", o.a);
+  side("b", o.b);
+  const t = o.t || 0;
+  // 0.1.41 (his wish): the clock counts down the round's time left (o.cd); red and pulsing for the last 10 seconds
+  $("time").textContent = t > 0 ? Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0") : "";
+  $("time").className = o.cd && t > 0 && t <= 10 ? "low" : "";
+  $("style").textContent = o.style || "";
+  // 0.1.36: the round, the judges' card (damage dealt)
+  $("round").textContent = o.rounds ? "Round " + (o.round || 1) + " / " + o.rounds : "";
+  if (o.dealt) { $("ha").textContent += "  ·  dealt " + o.dealt[0]; $("hb").textContent = "dealt " + o.dealt[1] + "  ·  " + $("hb").textContent; }
+  const m = o.msg || "";
+  if (m !== $("msg").textContent) { $("msg").className = ""; void $("msg").offsetWidth; $("msg").className = m ? "flash" : ""; }
+  $("msg").textContent = m;
+  $("bet").textContent = o.bet || "";
+};
+window.gsHudHide = function () { $("hud").style.display = "none"; };
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+</body>
+</html>

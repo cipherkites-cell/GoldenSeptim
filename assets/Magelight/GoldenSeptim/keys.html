@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- The Golden Septim - the House Signals (0.1.36c, his wish: "a panel on the wall where you can click and change keys,
+     nothing else"). An oak board with a notice pinned to it: every casino key, one row each. Click a key, press the new
+     one (Esc: keep the old). The DLL calls gsSignals({acts:[{id,label,where,key,home}],msg}); the page answers through
+     gsSignalsMsg: "set;<action>;<windows key code>", "reset", "close", "cancel". -->
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; font-family: Georgia, 'Times New Roman', serif; user-select: none; }
+#shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0.3), rgba(0,0,0,0.72)); }
+#board { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 44rem; padding: 1.6rem;
+         background: url(img/panel_oak.jpg) center / cover; border-radius: 0.5rem; box-shadow: 0 0 2rem rgba(0,0,0,0.8), inset 0 0 1.2rem rgba(0,0,0,0.7);
+         font-size: calc(100vh / 62); }
+#note { position: relative; padding: 1.4rem 1.8rem 1.2rem; background: linear-gradient(rgba(250,236,200,0.45), rgba(250,236,200,0.45)), url(img/panel_parchment.jpg) center / cover; color: #2e1d0e;
+        box-shadow: 0 0.3rem 0.8rem rgba(0,0,0,0.6); clip-path: polygon(0 1%, 3% 0, 50% 1.2%, 97% 0, 100% 2%, 99% 50%, 100% 98%, 96% 100%, 50% 98.8%, 4% 100%, 0 98%, 1% 50%); }
+.nail { position: absolute; top: 0.7rem; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #d8c08a, #5a4320 70%); box-shadow: 0 0.1rem 0.2rem rgba(0,0,0,0.6); }
+h1 { margin: 0; text-align: center; font-size: 2.1em; letter-spacing: 0.08em; font-variant: small-caps; color: #4a1c0c; }
+h2 { margin: 0.1em 0 0.6em; text-align: center; font-size: 1em; font-style: italic; font-weight: normal; color: #6b4a2a; }
+.rule { height: 1px; margin: 0 15% 0.8em; background: linear-gradient(90deg, transparent, #8a6a3a, transparent); }
+.row { display: flex; align-items: center; gap: 0.8em; padding: 0.28em 0.4em; border-bottom: 1px dashed rgba(110,80,40,0.35); }
+.row .what { flex: 1; } .row .what b { display: block; font-size: 1.02em; font-weight: normal; } .row .what i { font-size: 0.82em; color: #4e3218; }
+.kc { min-width: 5.5em; padding: 0.25em 0.6em; text-align: center; border: 1px solid #7a5a30; border-bottom-width: 3px; border-radius: 0.35em;
+      background: rgba(255,240,205,0.7); font-family: Verdana, sans-serif; font-size: 0.9em; cursor: pointer; color: #3a2614; }
+.kc:hover { background: rgba(255,226,160,0.95); border-color: #a0602a; }
+.kc.wait { background: #7a2a14; color: #fbe6b8; border-color: #4a1c0c; animation: blink 0.9s infinite; }
+.kc.moved { box-shadow: 0 0 0 2px rgba(160,96,42,0.5); }
+@keyframes blink { 50% { opacity: 0.6; } }
+#msg { min-height: 1.4em; margin: 0.7em 0 0.2em; text-align: center; font-style: italic; color: #7a2a14; }
+#btns { display: flex; justify-content: center; gap: 1.2em; margin-top: 0.6em; }
+.btn { padding: 0.35em 1.2em; border: 1px solid #c9a35a; border-radius: 0.3em; background: linear-gradient(#5a3a1c, #3a2410); color: #f3dfb0; cursor: pointer; font-size: 1em; }
+.btn:hover { background: linear-gradient(#7a4e24, #4a2e14); }
+#foot { text-align: center; font-size: 0.8em; color: #4e3218; margin-top: 0.6em; }
+</style>
+</head>
+<body data-fx="fade candle">
+<div id="shade"></div>
+<div id="board">
+  <div id="note">
+    <div class="nail" style="left:1.1rem"></div><div class="nail" style="right:1.1rem"></div>
+    <h1>Key Settings</h1>
+    <h2>Which key does what at the Golden Septim</h2>
+    <div class="rule"></div>
+    <div id="rows"></div>
+    <div id="msg"></div>
+    <div id="foot">Click a key, then press the new one. Esc keeps the old. E (the game's Activate) is always the main move; 1 to 6 always pick dice, cups and Hold'em moves.</div>
+  </div>
+  <div id="btns"><span class="btn" id="reset">The house's keys</span><span class="btn" id="close">Done</span></div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var st = { acts: [], msg: '' }, waiting = null;
+  function send(m) { try { if (window.gsSignalsMsg) window.gsSignalsMsg(m); } catch (e) {} }
+  function draw() {
+    var h = '';
+    st.acts.forEach(function (a) {
+      h += '<div class="row"><div class="what"><b>' + a.label + '</b><i>' + a.where + '</i></div>' +
+           '<div class="kc' + (waiting === a.id ? ' wait' : '') + (a.home ? '' : ' moved') + '" data-id="' + a.id + '">' +
+           (waiting === a.id ? 'Press a key...' : a.key) + '</div></div>';
+    });
+    $('rows').innerHTML = h;
+    $('msg').textContent = waiting ? 'Press the new key for this - Esc keeps the old.' : (st.msg || '');
+    Array.prototype.forEach.call(document.querySelectorAll('.kc'), function (d) {
+      d.onclick = function () { waiting = waiting === d.getAttribute('data-id') ? null : d.getAttribute('data-id'); draw(); };
+    });
+  }
+  window.gsSignals = function (d) {
+    if (typeof d === 'string') d = JSON.parse(d);
+    st.acts = d.acts || []; st.msg = d.msg || ''; waiting = null; draw();
+  };
+  $('reset').onclick = function () { waiting = null; send('reset'); };
+  $('close').onclick = function () { waiting = null; send('close'); };
+  document.addEventListener('keydown', function (e) {
+    e.preventDefault();
+    if (waiting) {
+      if (e.keyCode === 27) { waiting = null; draw(); send('cancel'); return; }
+      var id = waiting; waiting = null;
+      $('msg').textContent = '...';
+      send('set;' + id + ';' + e.keyCode);
+      return;
+    }
+    var k = (e.key || '').toLowerCase();
+    if (k === 'escape' || k === 'backspace' || k === 'tab' || k === 'e' || k === 'q') send('close');
+  });
+  draw();
+})();
+</script>
+<script>
+/* 0.1.38 (his note: no sound on the buttons): a click on anything pressable (a pointer cursor, not greyed out) - the DLL plays the game's menu click */
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !window.gsClick) return;
+  for (var el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (el.classList && (el.classList.contains('off') || el.classList.contains('locked'))) return;
+    if (getComputedStyle(el).cursor === 'pointer') { window.gsClick('c'); return; }
+  }
+}, true);
+</script>
+<script src="lang.js"></script>   <!-- 0.1.43: translations (window.gsLang) -->
+<script src="fx.js"></script>   <!-- 1.06: the page's effects (fx.js; UiEffects=0: off) -->
+</body>
+</html>

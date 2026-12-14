@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* The Golden Septim - the mudcrab race board (1.06). A HUD that takes no input, top middle while the crabs run.
+   window.gsRace({phase: count|run|over, cd, bet, stake, crabs:[{n, p (0..1), m (0 run, 1 dash, 2 stops), pl (place)}], line}) */
+html { font-size: calc(100vh / 74); }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: #efe4cc; user-select: none; }
+.ink { text-shadow: 0 0.12rem 0.25rem #000, 0 0 0.5rem #000; }
+#board { position: absolute; left: 50%; top: 2vh; width: 30rem; margin-left: -15rem; padding: 0.5rem 0.9rem 0.6rem;   /* 1.06 (his test: it blocked half the screen): was 54rem */ box-sizing: border-box;
+  /* 1.06 (his wish: no plain backgrounds): his carved oak tray, iron studs, a brass line */
+  background: radial-gradient(circle at 0.75rem 0.75rem, #b8a888 0 0.16rem, #4a3a28 0.2rem, transparent 0.3rem), radial-gradient(circle at calc(100% - 0.75rem) 0.75rem, #b8a888 0 0.16rem, #4a3a28 0.2rem, transparent 0.3rem), radial-gradient(circle at 0.75rem calc(100% - 0.75rem), #b8a888 0 0.16rem, #4a3a28 0.2rem, transparent 0.3rem), radial-gradient(circle at calc(100% - 0.75rem) calc(100% - 0.75rem), #b8a888 0 0.16rem, #4a3a28 0.2rem, transparent 0.3rem), linear-gradient(180deg, rgba(24,12,6,0.55), rgba(10,5,3,0.72)), url(img/tray_oak.jpg) center / cover;
+  border: 0.2rem solid #241a12; box-shadow: inset 0 0 0 0.12rem rgba(184,137,58,0.6), inset 0 0 1.6rem rgba(0,0,0,0.85), 0 0.6rem 1.6rem rgba(0,0,0,0.8); border-radius: 0.5rem; animation: drop 0.4s ease-out; }
+@keyframes drop { from { transform: translateY(-3rem); opacity: 0; } to { transform: none; opacity: 1; } }
+#title { text-align: center; font-size: 1.1rem; letter-spacing: 0.3rem; text-transform: uppercase; color: #d6c3a0; margin-bottom: 0.3rem; }
+.lane { position: relative; display: flex; align-items: center; height: 1.9rem; margin: 0.15rem 0; }
+.lane .nm { width: 10rem; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lane.mine .nm { color: #f3dfa8; }
+.lane .track { position: relative; flex: 1; height: 1.2rem; border-radius: 0.6rem; background: rgba(0,0,0,0.5); border: 0.1rem solid rgba(214,195,160,0.25); }
+.lane.mine .track { border-color: rgba(226,194,122,0.8); box-shadow: 0 0 0.5rem rgba(226,194,122,0.35); }
+.lane .fin { position: absolute; right: 0.6rem; top: -0.2rem; bottom: -0.2rem; width: 0.5rem;
+  background: repeating-linear-gradient(0deg, #eee 0 0.25rem, #222 0.25rem 0.5rem); }
+.lane .tok { position: absolute; top: 50%; width: 1.6rem; height: 1.6rem; margin: -0.8rem 0 0 -0.8rem; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffb08a, #c2552f 55%, #6a1d10 90%); box-shadow: 0 0.15rem 0.35rem #000;
+  display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: #fff0e0; transition: left 0.1s linear; }
+.lane.mine .tok { background: radial-gradient(circle at 35% 30%, #fff3c0, #e2b84a 55%, #7a5414 90%); color: #2a1a06; }
+.lane .tok.dash { box-shadow: 0 0 0.8rem rgba(255,200,120,1), -1.2rem 0 0.6rem rgba(255,160,80,0.45); }
+.lane .tok.stall { animation: wave 0.35s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+.lane .pl { width: 2.4rem; text-align: right; font-size: 1rem; color: #f3dfa8; }
+.lane .pl.p1 { color: #ffd86a; font-size: 1.2rem; }
+#line { text-align: center; min-height: 1.4rem; font-size: 1.1rem; color: #ffcf7a; margin-top: 0.4rem; }
+#line.pop { animation: pop 0.35s ease-out; }
+@keyframes pop { from { transform: scale(1.35); opacity: 0.3; } to { transform: none; opacity: 1; } }
+#cd { position: fixed; left: 0; right: 0; top: 30vh; text-align: center; font-size: 9rem; color: #fff0c8; pointer-events: none; }
+#cd:empty { display: none; }
+#cd.tick { animation: tick 1s ease-out; }
+@keyframes tick { 0% { transform: scale(2.2); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.85); opacity: 0.2; } }
+/* 1.06 (his test: "highlight your bet better"): your crab's lane glows gold, with a YOUR BET tag and a pulsing token */
+.lane.mine { background: linear-gradient(90deg, rgba(226,194,122,0.28), rgba(226,194,122,0.08)); border-radius: 0.5rem; box-shadow: inset 0 0 0 0.12rem rgba(226,194,122,0.75); }
+.lane .nm { padding-left: 0.4rem; }
+.lane .tag { display: none; margin-left: 0.3rem; padding: 0.02rem 0.3rem; font-size: 0.6rem; letter-spacing: 0.1rem; text-transform: uppercase;
+  color: #2a1a06; background: #e2c27a; border-radius: 0.25rem; vertical-align: middle; }
+.lane.mine .tag { display: inline-block; }
+.lane.mine .tok { animation: glowtok 0.9s ease-in-out infinite alternate; }
+@keyframes glowtok { from { box-shadow: 0 0 0.3rem rgba(255,220,130,0.6), 0 0.15rem 0.35rem #000; } to { box-shadow: 0 0 1.1rem rgba(255,220,130,1), 0 0.15rem 0.35rem #000; } }
+#bet { text-align: center; font-size: 0.9rem; color: #b09a78; margin-top: 0.2rem; }
+</style>
+</head>
+<body>
+<div id="board" class="ink">
+  <div id="title">The Mudcrab Race</div>
+  <div id="lanes"></div>
+  <div id="line"></div>
+  <div id="bet"></div>
+</div>
+<div id="cd" class="ink"></div>
+<script>
+(function () {
+  var lastLine = '', lastCd = -1, lastPhase = '';
+  function $(id) { return document.getElementById(id); }
+  function restart(el, c) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }
+  var PL = ['', '1st', '2nd', '3rd', '4th'];
+  window.gsRace = function (j) {
+    try { var d = typeof j === 'string' ? JSON.parse(j) : j; } catch (e) { return; }
+    var box = $('lanes');
+    if (box.children.length !== (d.crabs || []).length) {
+      box.innerHTML = '';
+      (d.crabs || []).forEach(function (c, i) {
+        var l = document.createElement('div'); l.className = 'lane';
+        l.innerHTML = '<div class="nm"></div><div class="track"><div class="fin"></div><div class="tok"></div></div><div class="pl"></div>';
+        l.querySelector('.tok').textContent = i + 1;
+        box.appendChild(l);
+      });
+    }
+    (d.crabs || []).forEach(function (c, i) {
+      var l = box.children[i];
+      l.className = 'lane' + (i === d.bet ? ' mine' : '');
+      var nm = l.querySelector('.nm'); nm.textContent = c.n;
+      if (i === d.bet && d.stake > 0) { var tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = 'Your bet'; nm.appendChild(tg); }
+      var t = l.querySelector('.tok');
+      t.style.left = (3 + c.p * 91).toFixed(2) + '%';
+      t.className = 'tok' + (c.m === 1 && !c.pl ? ' dash' : c.m === 2 && !c.pl ? ' stall' : '');
+      var p = l.querySelector('.pl'); p.textContent = PL[c.pl | 0] || ''; p.className = 'pl' + (c.pl === 1 ? ' p1' : '');
+    });
+    if (d.line !== lastLine) { lastLine = d.line; $('line').textContent = d.line || ''; restart($('line'), 'pop'); }
+    var cd = d.phase === 'count' ? (d.cd | 0) : 0;
+    if (cd !== lastCd) { lastCd = cd; $('cd').textContent = cd > 0 ? cd : ''; if (cd > 0) restart($('cd'), 'tick'); }
+    if (d.phase === 'run' && lastPhase === 'count') { $('cd').textContent = 'GO!'; restart($('cd'), 'tick'); setTimeout(function () { $('cd').textContent = ''; }, 900); }
+    lastPhase = d.phase;
+    $('bet').textContent = d.stake > 0 && d.bet >= 0 && d.crabs[d.bet] ? 'Your ' + d.stake + ' gold on ' + d.crabs[d.bet].n : 'Just watching';
+  };
+})();
+</script>
+<script src="lang.js"></script>
+</body>
+</html>
