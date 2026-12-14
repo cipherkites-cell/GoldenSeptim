@@ -1858,19 +1858,33 @@ namespace
 	void CursorGuardTick(double a_now)
 	{
 		static double since = 0;
-		const bool ours = g_ui && g_ui->GetUIModeOwner && g_ui->GetUIModeOwner() == g_mod;
-		const bool named = ours && g_uiModeView != 0;
-		const bool orphan = ours && (!named ||
-		                             (g_bar && g_uiModeView == g_bar && !g_barMouse) || (g_dicePick && g_uiModeView == g_dicePick && !g_dicePickShown) ||
-		                             !ViewShown(g_uiModeView));
+		if (!g_ui || !g_ui->GetUIModeOwner) return;
+		// 1.07c: the host can keep the UI mode up after it has forgotten who owns it (owner 0). Then the guard below,
+		// which needs "the owner is us", never fires, and the player is left with a dead look, dead Escape/Tab and no
+		// cursor - reported after standing up from a dice table (movement fine: the UI mode suspends look and menus only).
+		const bool     active = g_ui->IsUIModeActive ? g_ui->IsUIModeActive() : false;
+		const ML::ModId owner = g_ui->GetUIModeOwner();
+		const bool     ours  = owner == g_mod;
+		const bool     named = ours && g_uiModeView != 0;
+		const bool     nobodyWants = !(g_bar && g_barMouse) && !(g_dicePick && g_dicePickShown);
+		const bool     orphan = (ours && (!named ||
+		                                  (g_bar && g_uiModeView == g_bar && !g_barMouse) || (g_dicePick && g_uiModeView == g_dicePick && !g_dicePickShown) ||
+		                                  !ViewShown(g_uiModeView))) ||
+		                        (active && owner == 0 && nobodyWants);
 		if (!orphan) { since = 0; return; }
 		if (since == 0) { since = a_now; return; }
 		if (a_now - since < (named ? 0.5 : 2.0)) return;
 		since = 0;
 		if (g_bar && g_uiModeView == g_bar) g_barReleasing = true;
 		else if (g_dicePick && g_uiModeView == g_dicePick) g_dicePickReleasing = true;
-		g_ui->ReleaseUIMode(g_mod);
-		logger::info("cursor guard: a closed page still held the cursor (view {}) - let go", g_uiModeView);
+		if (ours) g_ui->ReleaseUIMode(g_mod);
+		else if (g_ui->ExitUIMode) g_ui->ExitUIMode();   // no owner to release with: drop the mode outright
+		if (auto* cm = RE::ControlMap::GetSingleton()) {   // and hand the controls back, whatever the host left behind
+			cm->ToggleControls(RE::ControlMap::UEFlag::kLooking, true, false);
+			cm->ToggleControls(RE::ControlMap::UEFlag::kMenu, true, false);
+			cm->ToggleControls(RE::ControlMap::UEFlag::kStats, true, false);
+		}
+		logger::info("cursor guard: ui mode active={} owner={} named={} - let go", active, owner, named);
 	}
 
 	// 1.02: the purse (SetupPurse): your gold is looked at 10 times a second while you are in the casino; a change shows the
