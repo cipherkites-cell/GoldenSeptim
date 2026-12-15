@@ -1458,6 +1458,8 @@ namespace casino::dice
 		if (!Active()) return;
 		if (a_msg == "off") { if (REL::Module::IsVR()) { Hud("VR: the panel stays - there are no keys in VR."); return; }   // 1.07: VR only
 			g_pickOff = true; DicePick("", false); Hud(std::format("The keys play again: 1-6 pick, {}, {}.", casino::house::Main(), casino::house::Name("bank"))); return; }
+		// if (a_msg.rfind("key:", 0) == 0) OnKey(std::uint32_t(std::atoi(a_msg.c_str() + 4)));
+		if (a_msg == "key:38") { casino::TableKey(38); return; }   // 1.07d: the panel's Leave button - the leave key's own path (asks once more)
 		if (a_msg.rfind("key:", 0) == 0) OnKey(std::uint32_t(std::atoi(a_msg.c_str() + 4)));
 	}
 	void PickClosed() { g_pickOff = true; }   // he pressed Escape in the panel: keys from now on (this visit)
