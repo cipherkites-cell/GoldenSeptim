@@ -28,6 +28,13 @@ jobs:
           git -C lib/commonlibsse-ng checkout $env:CLIB_COMMIT
           # extern/openvr headers are a submodule and required (skyrim_vr is on by default)
           git -C lib/commonlibsse-ng submodule update --init --recursive
+          # Build NG from source with the SAME MSVC as the plugin. On a tagged commit NG's xmake.lua auto-fetches a
+          # prebuilt commonlibsse-ng.lib, but that bundle is built on windows-latest (VS18 / MSVC 14.52) and does not
+          # link on windows-2022: LNK2019 __std_replace_copy_2 / __std_regex_transform_primary_char (STL toolset drift).
+          # The prebuilt path is only taken when `git describe --tags --exact-match` finds a tag, so drop the tags and
+          # the remote (its best-effort `git fetch --tags` then cannot bring them back) and NG falls back to source.
+          git -C lib/commonlibsse-ng tag -l | ForEach-Object { git -C lib/commonlibsse-ng tag -d $_ | Out-Null }
+          git -C lib/commonlibsse-ng remote remove origin
           git -C lib/commonlibsse-ng describe --tags --always
 
       - name: Setup xmake
@@ -35,16 +42,14 @@ jobs:
         with:
           xmake-version: latest
 
-      # NG's own object files (the slow part) only depend on NG itself, so keep them
-      # across runs even when src/ changes. On a tagged commit NG's xmake.lua may instead fetch
-      # its prebuilt commonlibsse-ng.lib from the GitHub release (SHA256-verified) and skip compiling.
+      # NG is compiled from source (see the clone step), the slow part: keep its object files across runs even when
+      # src/ changes. ~/AppData/Local/.xmake holds the packages NG pulls (directxmath, directxtk, spdlog, rapidcsv).
       - name: Cache CommonLibSSE-NG objects
         uses: actions/cache@v4
         with:
           path: |
             build/.objs/commonlibsse-ng
             build/.gens/commonlibsse-ng
-            lib/commonlibsse-ng/build/.prebuilt
             ~/AppData/Local/.xmake
           key: ngobj-${{ env.CLIB_COMMIT }}
           restore-keys: ngobj-
