@@ -10,6 +10,12 @@ jobs:
     # this CommonLibSSE-NG version does not build against that toolset.
     runs-on: windows-2022
 
+    env:
+      # The source is written against alandtse/CommonLibSSE-NG (GetSoundHandle, Actor::SetHeading,
+      # GetActorValueMax, DamageActorValue, StartCombat, StopCurrentDialogue, ToggleControls(flags, enable, store)).
+      # CharmedBaryon's fork is a 2024 snapshot that has none of these. Pin the same commit as DragonBlood (v16.12.0).
+      CLIB_COMMIT: 7c27a75da3eb0db080c1f1f63f6df1b7cd733c2a
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -17,8 +23,12 @@ jobs:
       - name: Clone CommonLibSSE-NG
         shell: pwsh
         run: |
-          git clone --depth 1 https://github.com/CharmedBaryon/CommonLibSSE-NG.git lib/commonlibsse-ng
-          git -C lib/commonlibsse-ng rev-parse --short HEAD
+          git clone https://github.com/alandtse/CommonLibSSE-NG.git lib/commonlibsse-ng
+          if ($LASTEXITCODE -ne 0) { throw "CommonLibSSE-NG clone failed" }
+          git -C lib/commonlibsse-ng checkout $env:CLIB_COMMIT
+          # extern/openvr headers are a submodule and required (skyrim_vr is on by default)
+          git -C lib/commonlibsse-ng submodule update --init --recursive
+          git -C lib/commonlibsse-ng describe --tags --always
 
       - name: Setup xmake
         uses: xmake-io/github-action-setup-xmake@v1
@@ -26,15 +36,17 @@ jobs:
           xmake-version: latest
 
       # NG's own object files (the slow part) only depend on NG itself, so keep them
-      # across runs even when src/ changes.
+      # across runs even when src/ changes. On a tagged commit NG's xmake.lua may instead fetch
+      # its prebuilt commonlibsse-ng.lib from the GitHub release (SHA256-verified) and skip compiling.
       - name: Cache CommonLibSSE-NG objects
         uses: actions/cache@v4
         with:
           path: |
             build/.objs/commonlibsse-ng
             build/.gens/commonlibsse-ng
+            lib/commonlibsse-ng/build/.prebuilt
             ~/AppData/Local/.xmake
-          key: ngobj-${{ hashFiles('lib/commonlibsse-ng/include/SKSE/Version.h') }}
+          key: ngobj-${{ env.CLIB_COMMIT }}
           restore-keys: ngobj-
 
       - name: Configure (Release x64)
