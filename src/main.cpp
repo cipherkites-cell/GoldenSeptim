@@ -681,7 +681,10 @@ namespace
 				// the request - if the panel was closed meanwhile, give it straight back
 				if (!g_dicePickShown) {
 					g_dicePickReleasing = true;
-					g_ui->ReleaseUIMode(g_mod);
+					// 1.07c: ReleaseUIMode only works for the owner - if the host has already dropped the owner (the stand-up
+					// released before this queued entry ran), release would be a no-op and the mode would stay up with no owner.
+					if (g_ui->GetUIModeOwner && g_ui->GetUIModeOwner() == g_mod) g_ui->ReleaseUIMode(g_mod);
+					else if (g_ui->ExitUIMode) g_ui->ExitUIMode();
 					logger::info("dice: the cursor came after the panel had closed - given back");
 				}
 			} else if (a_event->type == ML::Event::UIModeExited) {
@@ -711,7 +714,8 @@ namespace
 				// and the cursor stayed with a hidden bar - the camera frozen. Give it straight back.
 				if (!g_barMouse) {
 					g_barReleasing = true;
-					g_ui->ReleaseUIMode(g_mod);
+					if (g_ui->GetUIModeOwner && g_ui->GetUIModeOwner() == g_mod) g_ui->ReleaseUIMode(g_mod);   // 1.07c: as the dice panel above
+					else if (g_ui->ExitUIMode) g_ui->ExitUIMode();
 					logger::info("bar: the cursor came after it was given up - given back");
 				}
 			} else if (a_event->type == ML::Event::UIModeRefused) {
@@ -1866,23 +1870,27 @@ namespace
 		const ML::ModId owner = g_ui->GetUIModeOwner();
 		const bool     ours  = owner == g_mod;
 		const bool     named = ours && g_uiModeView != 0;
-		const bool     nobodyWants = !(g_bar && g_barMouse) && !(g_dicePick && g_dicePickShown);
+		// 1.07c: the mode is up and nobody owns it = an orphan, whoever our pages think they hold (the bar can believe the mouse
+		// is its own while the host has already dropped the owner; a "nobody wants it" test would then never let go).
 		const bool     orphan = (ours && (!named ||
 		                                  (g_bar && g_uiModeView == g_bar && !g_barMouse) || (g_dicePick && g_uiModeView == g_dicePick && !g_dicePickShown) ||
 		                                  !ViewShown(g_uiModeView))) ||
-		                        (active && owner == 0 && nobodyWants);
+		                        (active && owner == 0);
 		if (!orphan) { since = 0; return; }
 		if (since == 0) { since = a_now; return; }
-		if (a_now - since < (named ? 0.5 : 2.0)) return;
+		if (a_now - since < (named ? 0.5 : 2.0)) return;   // 2 s: a queued entry resolves within a frame or two
 		since = 0;
-		if (g_bar && g_uiModeView == g_bar) g_barReleasing = true;
-		else if (g_dicePick && g_uiModeView == g_dicePick) g_dicePickReleasing = true;
-		if (ours) g_ui->ReleaseUIMode(g_mod);
-		else if (g_ui->ExitUIMode) g_ui->ExitUIMode();   // no owner to release with: drop the mode outright
+		if (ours) {
+			if (g_bar && g_uiModeView == g_bar) g_barReleasing = true;
+			else if (g_dicePick && g_uiModeView == g_dicePick) g_dicePickReleasing = true;
+			g_ui->ReleaseUIMode(g_mod);
+		} else if (g_ui->ExitUIMode) {
+			g_ui->ExitUIMode();   // no owner to release with: drop the mode outright (posted to the game thread)
+		}
 		if (auto* cm = RE::ControlMap::GetSingleton()) {   // and hand the controls back, whatever the host left behind
 			cm->ToggleControls(RE::ControlMap::UEFlag::kLooking, true, false);
 			cm->ToggleControls(RE::ControlMap::UEFlag::kMenu, true, false);
-			cm->ToggleControls(RE::ControlMap::UEFlag::kStats, true, false);
+			cm->ToggleControls(RE::ControlMap::UEFlag::kMainFour, true, false);   // Stats / Inventory / Magic / Map keys (no kStats in this USER_EVENT_FLAG)
 		}
 		logger::info("cursor guard: ui mode active={} owner={} named={} - let go", active, owner, named);
 	}
@@ -3366,3 +3374,4 @@ extern "C" DLLEXPORT bool SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
 	}
 	return true;
 }
+//（注：内容由AI生成）
