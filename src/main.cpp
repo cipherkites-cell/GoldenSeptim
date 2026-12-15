@@ -3202,11 +3202,24 @@ namespace casino
 			// given back BEFORE the get-up, and the chair puts back the state it found (movement off) when it lets you go.
 			// For a few seconds after you stand up: up from the chair but movement still off (and nothing of ours wants it
 			// off) -> on again.
-			if (p && !p->GetOccupiedFurniture().get().get() && Now() - g_tableStandingAt < 8.0 && !g_contestOn && !g_locked && !g_fightHold)
-				if (auto* cm = RE::ControlMap::GetSingleton(); cm && !cm->IsMovementControlsEnabled()) {
+			if (p && !p->GetOccupiedFurniture().get().get() && Now() - g_tableStandingAt < 8.0 && !g_contestOn && !g_locked && !g_fightHold) {
+				auto* cm = RE::ControlMap::GetSingleton();
+				auto* ui = RE::UI::GetSingleton();
+				if (cm && !cm->IsMovementControlsEnabled()) {
 					cm->ToggleControls(RE::ControlMap::UEFlag::kMovement, true, false);
 					logger::info("table: the chair left your movement off as you got up - on again");
 				}
+				// 1.07d (his test: the cursor guard above changed nothing): the stuck state is in the game's ControlMap, not in
+				// Magelight's bookkeeping - after the get-up look and the menu keys are still off with no menu open. The same
+				// net as for movement: up from the chair, the game not paused, look or menus off -> on again, whatever holds them.
+				if (cm && ui && !ui->GameIsPaused() && (!cm->IsLookingControlsEnabled() || !cm->IsMenuControlsEnabled())) {
+					const bool look = cm->IsLookingControlsEnabled(), menu = cm->IsMenuControlsEnabled();
+					if (!look) cm->ToggleControls(RE::ControlMap::UEFlag::kLooking, true, false);
+					if (!menu) cm->ToggleControls(RE::ControlMap::UEFlag::kMenu, true, false);
+					logger::info("table: look {} / menu {} were off as you got up - on again (ui mode active={} owner={})",
+					             look, menu, g_ui && g_ui->IsUIModeActive ? g_ui->IsUIModeActive() : false, g_ui && g_ui->GetUIModeOwner ? g_ui->GetUIModeOwner() : 0);
+				}
+			}
 			return;
 		}
 		if (!g_tableMoveLock.exchange(true)) {
@@ -3374,4 +3387,3 @@ extern "C" DLLEXPORT bool SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
 	}
 	return true;
 }
-//（注：内容由AI生成）
